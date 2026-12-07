@@ -1,0 +1,30 @@
+# Shower & Space Renovation — static site
+# No build step. Netlify serves this folder directly and handles the estimate form.
+
+[build]
+  publish = "."
+
+# The interactive designer was retired; keep old bookmarks out of a 404.
+[[redirects]]
+  from = "/designer.html"
+  to = "/services.html#showers"
+  status = 301
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=()"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
