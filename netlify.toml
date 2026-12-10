@@ -11,6 +11,12 @@
 
 # Build scripts and server code stay off the live site.
 [[redirects]]
+  # Pages added in the dashboard: /p/<name> is drawn by page.html
+  from = "/p/*"
+  to = "/page.html"
+  status = 200
+
+[[redirects]]
   from = "/netlify/*"
   to = "/404.html"
   status = 404

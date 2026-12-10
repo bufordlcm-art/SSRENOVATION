@@ -183,6 +183,14 @@ Setup (once):
 - **Photo library**: folders and subfolders, upload once and reuse anywhere (projects, pages, Behind the Tile). Every upload lands in it. “Import website photos” copies the photos the pages already use. Stored in `library.json`; swapped page photos (with focus point and zoom) in `images.json`.
 - **Colors & fonts**: the site's color tokens (`--color-*` in `styles.css`), heading/text fonts (Google Fonts list in `admin/site-config.js`) and corner roundness, with a live preview. Stored in `theme.json`, applied by `live.js`, cached by `assets/js/theme-boot.js` so returning visitors see no flash.
 
+### Editing almost everything, and added pages
+
+- Nearly every visible word is tagged `data-edit`. Header and footer words use shared keys `site-hdr/<n>` and `site-ftr/<n>`, so one edit shows on every page; their layout/look changes are stored under the layout page `site`.
+- The header and footer are sections too (`site-hdr/s1`, `site-ftr/s1`). Clicking empty space selects the section around it; "⬒ Section" selects the parent section.
+- Any tagged element can get a look in `layout.json` (`moves[key].style`: color, bg, size, align, weight, italic, font, padTop, padBottom) and buttons/links can get a new target (`moves[key].href`). Phone (`tel:`/`sms:`) links and the phone number are never editable.
+- **Pages tab**: added pages live in `pages.json` and are drawn by `page.html` at `/p/<name>` (redirect in `netlify.toml`). Each page is a list of ready-made blocks (`head, text, split, split-rev, photo, cards, cta, blank`); block `n` uses text keys `p-<name>/<n*20+k>`, photo `p-<name>/i<n>` and section `p-<name>/s<n>`. Never renumber these.
+- Pages can be shown in the top menu and/or footer, or hidden as drafts (only visible in the dashboard).
+
 ### Reusing the admin on another site
 
 Copy `admin/`, `netlify/`, `package.json`, `assets/js/live.js` and `assets/js/theme-boot.js`, then:
