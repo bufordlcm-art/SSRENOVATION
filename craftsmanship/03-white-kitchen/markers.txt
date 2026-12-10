@@ -1,0 +1,42 @@
+# Behind the Tile craftsmanship photo. Edit with tools/marker-editor.html,
+# or by hand: Position is left, top in percent of the photo (0-100).
+Title: White kitchen with green island
+Photo: white-kitchen.webp
+Photo description: White kitchen with a green island, white subway backsplash and quartz countertops
+Service: Kitchen renovation
+Service link: kitchens.html
+
+--- Marker 1 ---
+Position: 22.4, 33.9
+Title: Subway backsplash
+Tag: Backsplash layout
+Link: kitchens.html
+Text: The backsplash runs continuously behind the counters, with joints aligned to the cabinet lines rather than starting at a corner.
+
+--- Marker 2 ---
+Position: 89, 49
+Title: Outlet cutouts
+Tag: Cutouts
+Link: kitchens.html
+Text: Outlets are cut into the tile field with tight, even reveals and plates that sit flat against the surface.
+
+--- Marker 3 ---
+Position: 33.3, 51.4
+Title: Island proportions
+Tag: Island planning
+Link: kitchens.html
+Text: The island is sized to keep clear walkways on every side while adding prep space and a visual anchor.
+
+--- Marker 4 ---
+Position: 64, 36.3
+Title: Cabinet-to-tile
+Tag: Transitions
+Link: kitchens.html
+Text: Tile meets the cabinetry with a consistent reveal, so the transition reads as a line rather than a repair.
+
+--- Marker 5 ---
+Position: 39.9, 71.2
+Title: Floor transition
+Tag: Floor transitions
+Link: kitchens.html
+Text: Flooring runs into the adjacent room with a planned transition, keeping the rooms connected.

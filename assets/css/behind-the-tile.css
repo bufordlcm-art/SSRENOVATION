@@ -39,8 +39,9 @@
 
 .layers-note {
   margin-top: 12px;
-  font-size: 11px;
-  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
 }
 
 .layer-item {
@@ -51,6 +52,10 @@
 
 .layer-item.is-dim {
   opacity: 0.26;
+}
+
+.layer-item.is-dim.is-front {
+  opacity: 0.1;
 }
 
 .layer-item.is-active {
@@ -82,7 +87,8 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 11px 14px;
+  min-height: 48px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: transparent;
@@ -96,16 +102,17 @@
 }
 
 .layer-btn[aria-pressed="true"] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-dark);
 }
 
 .layer-btn .n {
   font-family: var(--serif);
-  font-size: 0.82rem;
-  letter-spacing: 0.08em;
-  color: var(--bronze);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-heading);
 }
 
 .layer-btn[aria-pressed="true"] .n {
@@ -113,7 +120,7 @@
 }
 
 .layer-btn .t {
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.35;
 }
 
@@ -126,26 +133,28 @@
 .layer-detail h3 {
   margin: 10px 0 8px;
   font-family: var(--serif);
-  font-weight: 300;
-  font-size: clamp(1.35rem, 2vw, 1.6rem);
-  line-height: 1.15;
+  font-weight: 500;
+  font-size: clamp(1.4rem, 2vw, 1.65rem);
+  line-height: 1.2;
+  color: var(--color-heading);
 }
 
 .layer-detail p {
-  font-size: 13.5px;
-  line-height: 1.7;
-  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--color-text);
 }
 
 .layer-detail .layer-summary {
-  color: var(--ink-2);
-  font-size: 14px;
+  color: var(--color-text);
+  font-size: 17px;
 }
 
 .layer-detail .layer-note {
   margin-top: 14px;
-  font-size: 11px;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
 }
 
 /* ---------- Craftsmanship hotspots ---------- */
@@ -158,13 +167,14 @@
 }
 
 .hotspot-tab {
-  padding: 9px 16px;
-  border: 1px solid var(--line);
+  min-height: 44px;
+  padding: 10px 17px;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: transparent;
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
-  color: var(--ink-2);
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--color-heading);
   cursor: pointer;
   transition: background 0.25s, color 0.25s, border-color 0.25s;
 }
@@ -174,9 +184,9 @@
 }
 
 .hotspot-tab[aria-pressed="true"] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-dark);
 }
 
 .hotspot-layout {
@@ -213,14 +223,14 @@
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: 1px solid rgba(247, 242, 233, 0.8);
+  border: 2px solid rgba(255, 253, 249, 0.9);
   border-radius: 50%;
-  background: rgba(24, 21, 17, 0.72);
-  color: #fff;
-  font-size: 11px;
+  background: rgba(48, 36, 30, 0.88);
+  color: var(--color-on-dark);
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
@@ -228,15 +238,15 @@
 }
 
 .hotspot-marker:hover {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--color-on-dark);
+  color: var(--color-heading);
 }
 
 .hotspot-marker[aria-pressed="true"] {
-  transform: translate(-50%, -50%) scale(1.14);
-  background: var(--paper);
-  border-color: var(--ink);
-  color: var(--ink);
+  transform: translate(-50%, -50%) scale(1.1);
+  background: var(--color-primary);
+  border-color: var(--color-on-dark);
+  color: var(--color-on-dark);
 }
 
 .hotspot-marker:focus-visible {
@@ -246,9 +256,9 @@
 
 .hotspot-figure figcaption {
   margin-top: 10px;
-  font-size: 11.5px;
-  letter-spacing: 0.02em;
-  color: var(--muted);
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--color-text-secondary);
 }
 
 .hotspot-panel {
@@ -268,31 +278,33 @@
 }
 
 .hotspot-count {
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
 }
 
 .hotspot-panel h3 {
   margin: 14px 0 10px;
   font-family: var(--serif);
-  font-weight: 300;
-  font-size: clamp(1.3rem, 1.9vw, 1.55rem);
-  line-height: 1.15;
+  font-weight: 500;
+  font-size: clamp(1.4rem, 1.9vw, 1.65rem);
+  line-height: 1.2;
+  color: var(--color-heading);
 }
 
 .hotspot-panel p {
-  font-size: 13.5px;
-  line-height: 1.7;
-  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--color-text);
 }
 
 .hotspot-panel .hotspot-detail {
   margin-top: 12px;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--bronze);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: var(--color-accent);
 }
 
 .hotspot-actions {
@@ -314,12 +326,12 @@
 .stage-arrow {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 46px;
+  height: 46px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
   background: transparent;
-  color: var(--ink);
+  color: var(--color-heading);
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s;
 }
@@ -330,9 +342,9 @@
 }
 
 .hotspot-actions .text-link {
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* ---------- Education grid ---------- */
@@ -350,23 +362,25 @@
 
 .craft-num {
   font-family: var(--serif);
-  font-size: 0.88rem;
-  letter-spacing: 0.12em;
-  color: var(--bronze);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-heading);
 }
 
 .craft-item h3 {
   margin: 10px 0 8px;
   font-family: var(--serif);
-  font-weight: 300;
-  font-size: clamp(1.25rem, 1.7vw, 1.45rem);
-  line-height: 1.15;
+  font-weight: 500;
+  font-size: clamp(1.3rem, 1.7vw, 1.5rem);
+  line-height: 1.2;
+  color: var(--color-heading);
 }
 
 .craft-item p {
-  font-size: 13.5px;
-  line-height: 1.7;
-  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--color-text);
 }
 
 /* ---------- Stage viewer ---------- */
@@ -414,29 +428,30 @@
 
 .stage-placeholder strong {
   font-family: var(--serif);
-  font-weight: 300;
-  font-size: 1.25rem;
-  color: var(--ink);
+  font-weight: 500;
+  font-size: 1.35rem;
+  color: var(--color-heading);
 }
 
 .stage-placeholder span {
-  max-width: 24ch;
-  font-size: 12px;
-  line-height: 1.6;
+  max-width: 26ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-text);
 }
 
 .stage-badge {
   position: absolute;
   top: 14px;
   left: 14px;
-  padding: 6px 10px;
+  padding: 8px 12px;
   border-radius: 999px;
-  background: rgba(24, 21, 17, 0.62);
-  color: #fff;
-  font-size: 8.5px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  background: rgba(48, 36, 30, 0.86);
+  color: var(--color-on-dark);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
@@ -452,16 +467,17 @@
 .stage-caption h3 {
   margin: 8px 0 6px;
   font-family: var(--serif);
-  font-weight: 300;
-  font-size: clamp(1.3rem, 1.9vw, 1.5rem);
-  line-height: 1.15;
+  font-weight: 500;
+  font-size: clamp(1.35rem, 1.9vw, 1.55rem);
+  line-height: 1.2;
+  color: var(--color-heading);
 }
 
 .stage-caption p {
   max-width: 46ch;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--color-text);
 }
 
 .stage-timeline {
@@ -505,7 +521,7 @@
   border-radius: 5px;
   background: var(--paper-2);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -519,22 +535,22 @@
 .stage-btn .stage-index {
   display: block;
   margin-bottom: 2px;
-  font-size: 8.5px;
-  letter-spacing: 0.16em;
-  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
 }
 
 .stage-btn .stage-label {
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.3;
 }
 
 .stage-disclaimer {
   margin-top: 18px;
   max-width: 80ch;
-  font-size: 11px;
-  line-height: 1.6;
-  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
 }
 
 /* ---------- Responsive ---------- */
@@ -576,9 +592,9 @@
   }
 
   .hotspot-marker {
-    width: 30px;
-    height: 30px;
-    font-size: 10.5px;
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
   }
 
   .stage-caption {
@@ -616,4 +632,119 @@
   .header-actions {
     gap: 8px;
   }
+}
+
+
+/* Tile styles (moved from the Kitchens page) */
+
+
+.mat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.mat-card {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.mat-card h3 {
+  margin: 16px 0 8px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--color-heading);
+}
+
+.mat-card p {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.mat-swatch {
+  height: 128px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background-color: #efeae0;
+}
+
+.mat-note {
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+/* Swatch previews — simulated, not product samples */
+
+.sw-subway {
+  background-color: #f3efe6;
+  background-image:
+    linear-gradient(to right, #d7d1c4 1px, transparent 1px),
+    linear-gradient(to bottom, #d7d1c4 1px, transparent 1px);
+  background-size: 34px 17px;
+}
+
+.sw-herringbone {
+  background-color: #e6dccb;
+  background-image:
+    repeating-linear-gradient(45deg, #cbbda5 0 1px, transparent 1px 17px),
+    repeating-linear-gradient(-45deg, #cbbda5 0 1px, transparent 1px 17px);
+}
+
+.sw-large {
+  background-color: #ded9cf;
+  background-image:
+    linear-gradient(to right, #c0baad 1px, transparent 1px),
+    linear-gradient(to bottom, #c0baad 1px, transparent 1px);
+  background-size: 96px 64px;
+}
+
+.sw-stone {
+  background-color: #d8c6ac;
+  background-image:
+    radial-gradient(circle at 28% 30%, rgba(255, 255, 255, 0.4), transparent 42%),
+    radial-gradient(circle at 72% 62%, rgba(120, 95, 65, 0.28), transparent 46%),
+    radial-gradient(circle at 40% 82%, rgba(255, 255, 255, 0.22), transparent 36%);
+}
+
+.sw-decor {
+  background-color: #2f3a3c;
+  background-image:
+    linear-gradient(45deg, rgba(247, 242, 233, 0.16) 25%, transparent 25%, transparent 75%, rgba(247, 242, 233, 0.16) 75%),
+    linear-gradient(45deg, rgba(247, 242, 233, 0.16) 25%, transparent 25%, transparent 75%, rgba(247, 242, 233, 0.16) 75%);
+  background-position: 0 0, 12px 12px;
+  background-size: 24px 24px;
+}
+
+.sw-mosaic {
+  background-color: #cfd2ce;
+  background-image:
+    linear-gradient(to right, #a7aba6 1px, transparent 1px),
+    linear-gradient(to bottom, #a7aba6 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+@media (max-width: 1180px) {
+  .mat-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 760px) {
+  .mat-grid { grid-template-columns: 1fr; }
+}
+
+.tile-work {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 48px;
+  margin-bottom: 36px;
+}
+.tile-work p { font-size: 18px; line-height: 1.65; color: var(--color-text); }
+@media (max-width: 760px) {
+  .tile-work { grid-template-columns: 1fr; }
 }

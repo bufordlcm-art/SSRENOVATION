@@ -1,0 +1,59 @@
+WHICH PHOTO IS WHERE
+====================
+
+To swap a photo, replace the file with a new one of the SAME NAME and
+publish. Use a similar shape (wide or tall) and keep it under ~1 MB,
+about 1600-2000 pixels on the long side. .webp names must stay .webp; if
+your new photo is a .jpg, convert it or ask for the page to be updated.
+
+images/before-after/
+  before.webp, after.webp ... the drag-to-compare slider on the Home page
+                              AND the Projects page (one pair for both)
+
+images/home/
+  service-showers.webp ...... Home > Our services > Custom Showers card
+  service-bathrooms.webp .... Home > Our services > Bathroom Remodels card
+  service-kitchens.webp ..... Home > Our services > Kitchen Remodels card
+  service-tile.webp ......... Home > Our services > Tile & Feature Walls card
+
+images/bathrooms/
+  niche-section.webp ........ Bathrooms page, photo beside "The parts you
+                              should not have to think about."
+
+images/kitchens/
+  hero.webp ................. Kitchens page, big photo at the top
+  detail-1/2/3.webp ......... Kitchens page, the row of three detail photos
+  (The Kitchens page gallery fills itself from projects/kitchens/.)
+
+images/about/
+  craft-section.webp ........ About page, first photo
+  detail-section.webp ....... About page, second photo
+
+images/behind-the-tile/
+  intro.webp ................ Behind the Tile page, photo near the top
+  stage-1-existing.webp ..... "Seven stages" viewer, stage 1
+  stage-2-demolition.svg .... stage 2 (a drawing, not a photo)
+  stage-3-preparation.webp .. stage 3
+  stage-4-waterproofing.svg . stage 4 (a drawing, not a photo)
+  stage-5-tile.webp ......... stage 5
+  stage-6-finishing.webp .... stage 6
+  stage-7-completed.webp .... stage 7
+  (Craftsmanship photos with markers live in /craftsmanship, not here.
+   To put a real photo in place of a drawing, see README "stage photo".)
+
+images/share/
+  home.webp, bathrooms.webp, contact.webp, privacy.webp, projects.webp,
+  reviews.webp .............. the preview picture shown when that page is
+                              shared in a text, Facebook, etc. Not shown
+                              on the page itself. (Kitchens, About and
+                              Behind the Tile use their top photo.)
+
+images/_old-unused/
+  Old copies from before the reorganization. Nothing on the site uses
+  them. Safe to delete once the owner confirms.
+
+OTHER PHOTO FOLDERS
+  projects/      Projects gallery (one folder per job). See
+                 projects/HOW-TO-ADD-A-PROJECT.txt
+  craftsmanship/ Behind the Tile photos with clickable markers. Edit with
+                 tools/marker-editor.html ("Open the website folder")

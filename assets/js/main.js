@@ -114,7 +114,7 @@
   /* Mobile quick actions */
   var quick = document.createElement("div");
   quick.className = "quick-actions";
-  quick.setAttribute("role", "group");
+  quick.setAttribute("role", "region");
   quick.setAttribute("aria-label", "Quick contact");
   quick.setAttribute("aria-hidden", "true");
 
@@ -148,11 +148,13 @@
     window.requestAnimationFrame(function () {
       quickTicking = false;
       var footerTop = footer ? footer.getBoundingClientRect().top : window.innerHeight * 2;
-      setQuick(window.scrollY > 320 && footerTop > window.innerHeight * 0.55);
+      setQuick(footerTop > window.innerHeight * 0.55);
     });
   };
   onQuickScroll();
+  setQuick(window.innerWidth <= 760);
   window.addEventListener("scroll", onQuickScroll, { passive: true });
+  window.addEventListener("resize", onQuickScroll);
 
   /* Project gallery filters */
   var filterButtons = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
@@ -218,8 +220,12 @@
     var current = 0;
     var lastTrigger = null;
 
+    var activeGroup = null;
     var availableTriggers = function () {
       return allTriggers.filter(function (trigger) {
+        /* Photos of one project share data-lightbox-group, so the arrows
+           step through that project only. */
+        if (activeGroup !== null && trigger.getAttribute("data-lightbox-group") !== activeGroup) return false;
         var figure = trigger.closest("figure");
         return !figure || !figure.hidden;
       });
@@ -245,6 +251,7 @@
 
     var openLightbox = function (trigger) {
       lastTrigger = trigger;
+      activeGroup = trigger.getAttribute("data-lightbox-group");
       triggers = availableTriggers();
       current = Math.max(0, triggers.indexOf(trigger));
       showPhoto(current);
@@ -261,6 +268,7 @@
       body.classList.remove("lb-open");
       body.style.overflow = "";
       if (lastTrigger) lastTrigger.focus();
+      document.dispatchEvent(new CustomEvent("ss:lightbox-closed"));
     };
 
     allTriggers.forEach(function (trigger) {

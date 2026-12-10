@@ -3,11 +3,13 @@
    --------------------------------------------------------------------------
    Data comes from window.SS_DATA (assets/js/site-data.js):
      - SS_DATA.layers   construction layers
-     - SS_DATA.hotspots craftsmanship projects and percentage marker positions
+     - SS_CRAFT         craftsmanship photos and markers (assets/js/craft-data.js,
+                        built from the /craftsmanship folders)
            - SS_DATA.stages   project stages (photo or clearly labeled diagram)
 
-   To add a project, add an entry to SS_DATA.hotspots. To reposition a marker,
-   change its x/y (percent of the image area). No changes are needed here.
+   To add or move a craftsmanship marker, use tools/marker-editor.html or edit
+   craftsmanship/<folder>/markers.txt, then run node scripts/build-projects.js.
+   No changes are needed here.
    ========================================================================== */
 
 (function () {
@@ -15,7 +17,7 @@
 
   var data = window.SS_DATA || {};
   var layers = data.layers || [];
-  var projects = data.hotspots || [];
+  var projects = window.SS_CRAFT || data.hotspots || [];
   var stages = data.stages || [];
 
   /* Deep links can land early, before fonts/images settle. Re-align the
@@ -81,9 +83,12 @@
         group.classList.toggle("is-dim", !on);
       });
 
-      /* Bring the selected layer to the front of the exploded stack. */
-      var group = groups[layer.id];
-      if (group && group.parentNode) group.parentNode.appendChild(group);
+      /* Keep the real build order (studs at the back, grout at the front).
+         Layers in front of the selected one fade further so it shows through. */
+      layers.forEach(function (other, n) {
+        var g = groups[other.id];
+        if (g) g.classList.toggle("is-front", n > index);
+      });
     };
 
     layers.forEach(function (layer, index) {

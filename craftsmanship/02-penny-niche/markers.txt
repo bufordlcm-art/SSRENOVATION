@@ -1,0 +1,28 @@
+# Behind the Tile craftsmanship photo. Edit with tools/marker-editor.html,
+# or by hand: Position is left, top in percent of the photo (0-100).
+Title: Penny niche and large-format field
+Photo: niche-detail.webp
+Photo description: Close view of a double recessed shower niche in penny mosaic surrounded by large-format white tile
+Service: Custom shower
+Service link: services.html#showers
+
+--- Marker 1 ---
+Position: 72, 24.6
+Title: Double niche
+Tag: Niche layout
+Link: services.html#showers
+Text: Two stacked recesses give shampoo and soap separate homes, framed by the large-format field above and below.
+
+--- Marker 2 ---
+Position: 48.6, 37.4
+Title: Penny mosaic
+Tag: Mosaic setting
+Link: services.html#showers
+Text: The mosaic turns a small recess into a focal point and follows the shelf lines without awkward cuts.
+
+--- Marker 3 ---
+Position: 77.2, 48
+Title: Large-format field
+Tag: Tile layout
+Link: behind-the-tile.html#layers
+Text: Wide tiles mean fewer grout lines. The layout is set out from the room's focal point so cuts land at the corners.

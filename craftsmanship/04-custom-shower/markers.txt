@@ -1,0 +1,42 @@
+# Behind the Tile craftsmanship photo. Edit with tools/marker-editor.html,
+# or by hand: Position is left, top in percent of the photo (0-100).
+Title: Shower in progress
+Photo: custom-shower.webp
+Photo description: Shower under construction with large-format white tile, a penny niche and a tiled curb
+Service: Custom shower
+Service link: services.html#showers
+
+--- Marker 1 ---
+Position: 64.5, 39.7
+Title: Niche framing
+Tag: Niche construction
+Link: services.html#showers
+Text: The niche is built into the wall before tile, with the penny mosaic set inside and shelves planned to land on a grout line.
+
+--- Marker 2 ---
+Position: 73.4, 86.2
+Title: Tiled curb
+Tag: Curb detailing
+Link: behind-the-tile.html
+Text: The curb is wrapped and capped so water sheds into the pan rather than sitting on an exposed edge.
+
+--- Marker 3 ---
+Position: 56.8, 82.5
+Title: Center drain
+Tag: Drainage
+Link: behind-the-tile.html#layers
+Text: The drain sits at the low point of a pitched pan; the mosaic follows the slope without lippage.
+
+--- Marker 4 ---
+Position: 22.9, 22.2
+Title: Tile layout
+Tag: Layout planning
+Link: behind-the-tile.html#layers
+Text: Courses are set level around the room, with cuts pushed to corners and the niche centered in the field.
+
+--- Marker 5 ---
+Position: 34.5, 44.6
+Title: Rough-in valve
+Tag: Rough-in depth
+Link: behind-the-tile.html
+Text: The valve body is set at the right depth for the finished tile thickness, so the trim seals without adapters.

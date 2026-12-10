@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" role="img" aria-label="Illustration of shower waterproofing: a blue membrane on the wall and pan, with seam tape, a niche and a drain">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4ecdf"/>
+      <stop offset="1" stop-color="#e7dcc9"/>
+    </linearGradient>
+    <linearGradient id="membrane" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6f9399"/>
+      <stop offset=".55" stop-color="#5d7f85"/>
+      <stop offset="1" stop-color="#486a70"/>
+    </linearGradient>
+    <linearGradient id="pan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5f848a"/>
+      <stop offset="1" stop-color="#44676d"/>
+    </linearGradient>
+    <pattern id="substrate" width="42" height="42" patternUnits="userSpaceOnUse">
+      <rect width="42" height="42" fill="#d2c9b9"/>
+      <circle cx="7" cy="8" r="1.4" fill="#b1a793"/>
+      <circle cx="28" cy="27" r="1.4" fill="#b1a793"/>
+    </pattern>
+    <filter id="soft2" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#bg2)"/>
+  <ellipse cx="400" cy="900" rx="330" ry="44" fill="#231d16" opacity=".08" filter="url(#soft2)"/>
+
+  <!-- substrate field -->
+  <rect x="66" y="96" width="668" height="680" fill="url(#substrate)"/>
+  <rect x="66" y="96" width="668" height="680" fill="none" stroke="#b8ad9b" stroke-width="3"/>
+
+  <!-- membrane wall sheet -->
+  <path d="M96 126 H704 V748 H96 Z" fill="url(#membrane)"/>
+  <path d="M96 126 H704 V210 H96 Z" fill="#7fa1a6" opacity=".38"/>
+  <path d="M96 126 H704 V748" fill="none" stroke="#8fb0b4" stroke-width="3" opacity=".75"/>
+
+  <!-- seams and corner tape -->
+  <path d="M96 390 H704" stroke="#a6c2c4" stroke-width="5" opacity=".8"/>
+  <path d="M400 126 V748" stroke="#a6c2c4" stroke-width="4" opacity=".55"/>
+  <path d="M96 126 L152 126 L152 748 L96 748 Z" fill="#b3cbcc" opacity=".35"/>
+  <path d="M96 126 H170 M96 126 V190" stroke="#d4e3e2" stroke-width="14" opacity=".5" stroke-linecap="square"/>
+
+  <!-- niche returns -->
+  <g>
+    <rect x="470" y="294" width="150" height="128" fill="#3f6066"/>
+    <rect x="482" y="306" width="126" height="104" fill="#8aa9ac"/>
+    <rect x="482" y="306" width="126" height="12" fill="#b9d0d1" opacity=".65"/>
+    <rect x="482" y="306" width="10" height="104" fill="#b9d0d1" opacity=".4"/>
+    <path d="M470 294 H620 V422 H470 Z" fill="none" stroke="#cfe0df" stroke-width="5" opacity=".55"/>
+  </g>
+
+  <!-- shower pan -->
+  <path d="M66 748 H734 L690 866 Q400 894 110 866 Z" fill="url(#pan)"/>
+  <path d="M86 766 H714 L678 846 Q400 872 122 846 Z" fill="#78989c" opacity=".35"/>
+  <path d="M214 762 L308 850 M586 762 L492 850" stroke="#a9c3c4" stroke-width="2.4" opacity=".55"/>
+  <ellipse cx="400" cy="812" rx="64" ry="22" fill="#2f4f55"/>
+  <ellipse cx="400" cy="808" rx="46" ry="15" fill="#b7c9c8" opacity=".65"/>
+  <ellipse cx="400" cy="808" rx="28" ry="8" fill="#3e5e64"/>
+
+  <!-- drain line and trowel -->
+  <g>
+    <rect x="620" y="700" width="20" height="112" rx="8" fill="#b48a5e" transform="rotate(18 630 756)"/>
+    <path d="M646 714 l46 -14 8 26 -46 14 Z" fill="#c9c1b2" stroke="#8c8171" stroke-width="2"/>
+  </g>
+
+  <!-- edge light and vignette -->
+  <rect x="66" y="96" width="668" height="680" fill="none" stroke="#fff8ea" stroke-opacity=".28" stroke-width="2"/>
+  <rect width="800" height="1000" fill="none" stroke="#2a2118" stroke-opacity=".16" stroke-width="24"/>
+</svg>

@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Marker editor — Behind the Tile (private tool)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* Private helper for the site owner. Not linked from the site, not deployed
+     (netlify.toml blocks /tools/), not indexed. */
+  :root {
+    --ivory: #F8F3EA; --linen: #E9DDCC; --sand: #D6C3AA; --walnut: #503126;
+    --olive: #4C5535; --olive-h: #394129; --charcoal: #292723; --terracotta: #98543D;
+    --stone: #C5B5A1; --white: #FFFDF9; --muted: #5D5147;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ivory); color: var(--charcoal); font: 18px/1.55 "Source Sans 3", Arial, sans-serif; }
+  h1, h2 { font-family: Lora, Georgia, serif; color: var(--walnut); font-weight: 600; margin: 0; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 21px; margin-bottom: 12px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding: 18px 28px; border-bottom: 1px solid var(--stone); background: var(--white); }
+  header p { margin: 0; color: var(--muted); font-size: 16px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--olive); background: var(--olive); color: var(--white); font: 600 17px "Source Sans 3", Arial, sans-serif; cursor: pointer; }
+  .btn:hover { background: var(--olive-h); }
+  .btn.secondary { background: transparent; color: var(--olive); }
+  .btn.secondary:hover { background: var(--linen); }
+  .btn.danger { background: transparent; color: var(--terracotta); border-color: var(--terracotta); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--olive); outline-offset: 3px; }
+  main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 28px; padding: 24px 28px 60px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .stage { background: var(--white); border: 1px solid var(--stone); border-radius: 10px; padding: 16px; }
+  .hint { margin: 0 0 12px; color: var(--muted); font-size: 16px; }
+  .photo { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; user-select: none; cursor: crosshair; border-radius: 6px; overflow: hidden; background: var(--linen); }
+  .photo img { display: block; max-width: 100%; max-height: 78vh; width: auto; height: auto; pointer-events: none; }
+  .empty { display: grid; place-items: center; min-height: 380px; text-align: center; padding: 30px; color: var(--muted); }
+  .marker { position: absolute; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--white); background: var(--olive); color: var(--white); font: 600 16px "Source Sans 3", Arial, sans-serif; cursor: grab; box-shadow: 0 4px 14px rgba(0,0,0,.35); touch-action: none; }
+  .marker.on { background: var(--terracotta); width: 44px; height: 44px; z-index: 2; }
+  .marker:active { cursor: grabbing; }
+  .panel { display: flex; flex-direction: column; gap: 22px; }
+  .card { background: var(--white); border: 1px solid var(--stone); border-radius: 10px; padding: 18px; }
+  label { display: block; margin: 12px 0 4px; font-weight: 600; color: var(--walnut); font-size: 16px; }
+  label small { font-weight: 400; color: var(--muted); }
+  input[type=text], textarea, select { width: 100%; padding: 10px 12px; border: 1px solid var(--stone); border-radius: 6px; background: var(--ivory); font: 17px "Source Sans 3", Arial, sans-serif; color: var(--charcoal); }
+  textarea { min-height: 110px; resize: vertical; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .list button { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; min-height: 46px; padding: 8px 12px; border: 1px solid var(--stone); border-radius: 8px; background: var(--ivory); font: 17px "Source Sans 3", Arial, sans-serif; cursor: pointer; color: var(--charcoal); }
+  .list button.on { border-color: var(--terracotta); background: #f3e6dc; }
+  .list .n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--olive); color: var(--white); font-weight: 600; flex: none; }
+  .status { padding: 12px 16px; border-radius: 8px; background: var(--linen); color: var(--walnut); font-size: 17px; }
+  .status.ok { background: #e3e8d6; color: #2f3620; }
+  .status.warn { background: #f3e1d8; color: #6e3624; }
+  #buildnote { margin-top: 8px; }
+  .pos { color: var(--muted); font-size: 15px; }
+  [hidden] { display: none !important; }
+  .fallback { margin-top: 10px; font-size: 16px; color: var(--muted); }
+  .fallback input { font-size: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Marker editor</h1>
+    <p>Behind the Tile craftsmanship photos. Saving updates the website files right away. Private tool, not part of the public website.</p>
+  </div>
+  <div class="row" style="margin:0">
+    <button class="btn" type="button" id="open">Open the website folder</button>
+    <button class="btn secondary" type="button" id="save" disabled>Save markers</button>
+    <button class="btn secondary" type="button" id="rebuild" hidden title="Use after adding or changing project or craftsmanship folders">Update photo lists</button>
+  </div>
+</header>
+
+<main>
+  <section class="stage">
+    <p class="hint" id="hint">Click anywhere on the photo to add a marker. Drag a marker to move it.</p>
+    <div id="picker" hidden style="margin-bottom:14px">
+      <label for="pick">Which photo?</label>
+      <select id="pick"></select>
+      <p class="hint" style="margin-top:8px">New photo? Make a folder inside <strong>craftsmanship/</strong>, put the photo in it, then click <em>Update photo lists</em>.</p>
+    </div>
+    <div class="photo" id="photo" hidden>
+      <img id="img" alt="">
+    </div>
+    <div class="empty" id="empty">
+      <div>
+        <p><strong>No photo open yet.</strong></p>
+        <p>Click <em>Open the website folder</em> and choose the main website folder<br>(the one that has <code>index.html</code> in it).</p>
+        <p>Chrome or Edge will ask to let this page edit files there. Click <strong>Edit files</strong> / <strong>Allow</strong>.</p>
+        <div class="fallback" id="fallback" hidden>
+          <p>This browser can't open folders, so Save will download markers.txt and the website won't update by itself. Chrome or Edge works best. To continue here, choose the files:</p>
+          <p><label for="f-photo">Photo</label><input id="f-photo" type="file" accept="image/*"></p>
+          <p><label for="f-text">markers.txt <small>(skip for a new photo)</small></label><input id="f-text" type="file" accept=".txt,text/plain"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="status" id="status">Nothing open.</div>
+    <div class="status" id="buildnote" hidden></div>
+
+    <div class="card" id="project-card" hidden>
+      <h2>About this photo</h2>
+      <label for="p-title">Name shown on the tab</label>
+      <input id="p-title" type="text" placeholder="e.g. Marble-look tub and shower">
+      <label for="p-alt">Photo description <small>(read aloud to blind visitors)</small></label>
+      <input id="p-alt" type="text" placeholder="Describe what the photo shows">
+      <label for="p-service">Service name <small>(optional)</small></label>
+      <input id="p-service" type="text" placeholder="e.g. Custom shower">
+      <label for="p-link">"Explore" link goes to</label>
+      <select id="p-link"></select>
+      <label for="p-photo" id="p-photo-label" hidden>Photo in this folder</label>
+      <select id="p-photo" hidden></select>
+    </div>
+
+    <div class="card" id="markers-card" hidden>
+      <h2>Markers</h2>
+      <p class="hint" id="no-markers">No markers yet. Click the photo to add the first one.</p>
+      <ol class="list" id="list"></ol>
+    </div>
+
+    <div class="card" id="marker-card" hidden>
+      <h2 id="m-heading">Marker</h2>
+      <p class="pos" id="m-pos"></p>
+      <label for="m-title">Title</label>
+      <input id="m-title" type="text" placeholder="e.g. Tiled curb">
+      <label for="m-body">What it should say</label>
+      <textarea id="m-body" placeholder="One or two plain sentences about this detail."></textarea>
+      <label for="m-tag">Short tag <small>(optional, e.g. "Curb detailing")</small></label>
+      <input id="m-tag" type="text">
+      <label for="m-link">Link <small>(optional)</small></label>
+      <select id="m-link"></select>
+      <div class="row">
+        <button class="btn secondary" type="button" id="m-up">Move up</button>
+        <button class="btn secondary" type="button" id="m-down">Move down</button>
+        <button class="btn danger" type="button" id="m-del">Delete marker</button>
+      </div>
+      <p class="hint" style="margin-top:12px">Tip: arrow keys nudge the selected marker.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/js/markers-format.js"></script>
+<script src="../assets/js/site-builder.js"></script>
+<script>
+(function () {
+  "use strict";
+  var F = window.SS_MARKERS;
+  var LINKS = [
+    ["", "(none)"],
+    ["services.html#bathrooms", "Bathrooms page — remodels"],
+    ["services.html#showers", "Bathrooms page — showers"],
+    ["behind-the-tile.html#tile-work", "Behind the Tile — tile in any room"],
+    ["kitchens.html", "Kitchens page"],
+    ["projects.html", "Projects page"],
+    ["behind-the-tile.html", "Behind the Tile (top)"],
+    ["behind-the-tile.html#layers", "Behind the Tile — layers"],
+    ["contact.html", "Contact / free estimate"]
+  ];
+  var IMG = /\.(jpe?g|png|webp|avif|gif)$/i;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var state = { project: null, sel: -1, dir: null, root: null, craftDir: null, photos: [], dirty: false, folder: "" };
+
+  function fillLinks(select, value) {
+    var opts = LINKS.slice();
+    if (value && !opts.some(function (o) { return o[0] === value; })) opts.push([value, value]);
+    select.innerHTML = opts.map(function (o) {
+      return '<option value="' + o[0].replace(/"/g, "&quot;") + '">' + o[1].replace(/</g, "&lt;") + "</option>";
+    }).join("");
+    select.value = value || "";
+  }
+  function setStatus(text, kind) {
+    var s = $("status"); s.textContent = text; s.className = "status" + (kind ? " " + kind : "");
+  }
+  function dirty() {
+    state.dirty = true;
+    $("save").disabled = false;
+    setStatus("Unsaved changes. Click Save markers when you're done.", "warn");
+  }
+
+  /* ---------- Opening ---------- */
+  /* The editor opens the whole website folder, so Save can also rebuild
+     assets/js/craft-data.js (what the Behind the Tile page reads). */
+  $("open").addEventListener("click", function () {
+    if (state.dirty && !confirm("You have unsaved changes. Open another folder anyway?")) return;
+    if (!window.showDirectoryPicker) {
+      $("fallback").hidden = false;
+      setStatus("This browser can't open folders. Choose the photo (and markers.txt if it has one) on the left.", "warn");
+      return;
+    }
+    window.showDirectoryPicker({ id: "ss-site", mode: "readwrite" }).then(openSite).catch(function (e) {
+      if (e && e.name !== "AbortError") setStatus("Couldn't open that folder: " + e.message, "warn");
+    });
+  });
+
+  function sub(dir, name) { return dir.getDirectoryHandle(name).catch(function () { return null; }); }
+  function has(dir, name) { return dir.getFileHandle(name).then(function () { return true; }, function () { return false; }); }
+
+  function openSite(root) {
+    Promise.all([has(root, "index.html"), sub(root, "craftsmanship")]).then(function (r) {
+      if (!r[0] || !r[1]) {
+        setStatus('"' + root.name + '" isn\'t the main website folder. Pick the folder that has index.html and the craftsmanship folder in it.', "warn");
+        return;
+      }
+      state.root = root;
+      state.craftDir = r[1];
+      $("rebuild").hidden = false;
+      /* Opening the folder refreshes the photo lists straight away, so
+         added, moved or deleted project folders always show correctly. */
+      return updateLists().then(function () { return listPhotos(); });
+    });
+  }
+
+  /* Rebuilds both photo lists and says, in plain words, what was found and
+     which folders were left out. */
+  function updateLists() {
+    var note = $("buildnote");
+    note.hidden = false; note.className = "status"; note.textContent = "Updating photo lists…";
+    return rebuild().then(function (r) {
+      var skipped = r.warnings.filter(function (w) { return /^skipped /.test(w); });
+      var other = r.warnings.filter(function (w) { return !/^skipped /.test(w); });
+      var text = "Photo lists updated: " + r.counts.projects + " projects, " + r.counts.craft + " Behind the Tile photos. Refresh the website page to see them.";
+      if (skipped.length) {
+        text += " Not shown on the site: " + skipped.map(function (w) {
+          var m = /^skipped (\S+): (.*)$/.exec(w);
+          return m ? '"' + m[1] + '" (' + m[2] + ")" : w;
+        }).join(", ") + ".";
+      }
+      if (other.length) text += " Notes: " + other.join("; ") + ".";
+      note.className = "status " + (r.warnings.length ? "warn" : "ok");
+      note.textContent = text;
+      return r;
+    }).catch(function (e) {
+      note.className = "status warn";
+      note.textContent = "Couldn't update the photo lists: " + e.message;
+    });
+  }
+
+  function listPhotos(keep) {
+    var names = [];
+    var it = state.craftDir.values();
+    function next() {
+      return it.next().then(function (r) {
+        if (r.done) return;
+        if (r.value.kind === "directory" && !/^[._]/.test(r.value.name)) names.push(r.value.name);
+        return next();
+      });
+    }
+    return next().then(function () {
+      names.sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
+      if (!names.length) { setStatus("There are no photo folders in craftsmanship/ yet.", "warn"); return; }
+      $("pick").innerHTML = names.map(function (n) { return "<option>" + n.replace(/</g, "&lt;") + "</option>"; }).join("");
+      $("picker").hidden = false;
+      var choice = keep && names.indexOf(keep) >= 0 ? keep : names[0];
+      $("pick").value = choice;
+      return state.craftDir.getDirectoryHandle(choice).then(openDir);
+    });
+  }
+  $("pick").addEventListener("change", function () {
+    if (state.dirty && !confirm("You have unsaved changes. Switch photos anyway?")) { $("pick").value = state.folder; return; }
+    state.craftDir.getDirectoryHandle($("pick").value).then(openDir);
+  });
+
+  function openDir(dir) {
+    state.dir = dir;
+    state.folder = dir.name;
+    var photos = [], textHandle = null;
+    var it = dir.values();
+    function next() {
+      return it.next().then(function (r) {
+        if (r.done) return;
+        var h = r.value;
+        if (h.kind === "file" && IMG.test(h.name)) photos.push(h);
+        if (h.kind === "file" && h.name.toLowerCase() === "markers.txt") textHandle = h;
+        return next();
+      });
+    }
+    return next().then(function () {
+      if (!photos.length) {
+        setStatus('There is no photo in "' + dir.name + '" yet. Put one photo in that folder, then pick it again.', "warn");
+        $("photo").hidden = true; $("empty").hidden = false;
+        return;
+      }
+      photos.sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+      state.photos = photos;
+      return (textHandle ? textHandle.getFile().then(function (f) { return f.text(); }) : Promise.resolve(""))
+        .then(function (text) { load(text, photos); });
+    });
+  }
+
+  /* File access for the shared builder (assets/js/site-builder.js). */
+  function rootIO(root) {
+    function walk(parts) {
+      return parts.reduce(function (p, name) {
+        return p.then(function (d) { return d ? d.getDirectoryHandle(name).catch(function () { return null; }) : null; });
+      }, Promise.resolve(root));
+    }
+    return {
+      list: function (parts) {
+        return walk(parts).then(function (dir) {
+          if (!dir) return [];
+          var out = [], it = dir.values();
+          function next() {
+            return it.next().then(function (r) {
+              if (r.done) return out;
+              var h = r.value;
+              if (h.kind === "directory") { out.push({ name: h.name, kind: "dir", size: 0 }); return next(); }
+              return h.getFile().then(function (f) { out.push({ name: h.name, kind: "file", size: f.size }); return next(); });
+            });
+          }
+          return next();
+        });
+      },
+      readText: function (parts) {
+        return walk(parts.slice(0, -1)).then(function (dir) {
+          if (!dir) return null;
+          return dir.getFileHandle(parts[parts.length - 1]).then(function (h) { return h.getFile(); }).then(function (f) { return f.text(); }, function () { return null; });
+        });
+      }
+    };
+  }
+  function writeFile(dir, name, text) {
+    return dir.getFileHandle(name, { create: true })
+      .then(function (h) { return h.createWritable(); })
+      .then(function (w) { return w.write(text).then(function () { return w.close(); }); });
+  }
+  function rebuild() {
+    return window.SS_BUILDER.build(rootIO(state.root)).then(function (r) {
+      return state.root.getDirectoryHandle("assets").then(function (a) { return a.getDirectoryHandle("js"); }).then(function (js) {
+        return Promise.all(Object.keys(r.files).map(function (rel) { return writeFile(js, rel.split("/").pop(), r.files[rel]); }));
+      }).then(function () { return r; });
+    });
+  }
+  $("rebuild").addEventListener("click", function () {
+    var keep = state.folder;
+    updateLists().then(function (r) { if (r && !state.dirty) listPhotos(keep); });
+  });
+
+  $("f-photo").addEventListener("change", fallbackLoad);
+  $("f-text").addEventListener("change", fallbackLoad);
+  function fallbackLoad() {
+    var photo = $("f-photo").files[0];
+    if (!photo) return;
+    var t = $("f-text").files[0];
+    state.dir = null; state.folder = "";
+    state.photos = [{ name: photo.name, getFile: function () { return Promise.resolve(photo); } }];
+    (t ? t.text() : Promise.resolve("")).then(function (text) { load(text, state.photos); });
+  }
+
+  function load(text, photos) {
+    var p = F.parse(text);
+    var chosen = photos.find(function (h) { return p.image && h.name.toLowerCase() === p.image.toLowerCase(); }) || photos[0];
+    p.image = chosen.name;
+    state.project = p; state.sel = p.markers.length ? 0 : -1; state.dirty = false;
+    $("p-title").value = p.title || ""; $("p-alt").value = p.alt || ""; $("p-service").value = p.service || "";
+    fillLinks($("p-link"), p.serviceHref || "");
+    var many = photos.length > 1;
+    $("p-photo").hidden = $("p-photo-label").hidden = !many;
+    $("p-photo").innerHTML = photos.map(function (h) { return "<option>" + h.name.replace(/</g, "&lt;") + "</option>"; }).join("");
+    $("p-photo").value = chosen.name;
+    showPhoto(chosen);
+    ["project-card", "markers-card"].forEach(function (id) { $(id).hidden = false; });
+    $("empty").hidden = true; $("photo").hidden = false;
+    $("save").disabled = true;
+    var where = state.folder ? '"' + state.folder + '"' : "the photo";
+    setStatus(text ? "Opened " + where + " with " + p.markers.length + " marker(s)." : "Opened " + where + ". No markers yet: click the photo to add one.", "ok");
+    if (p.problems.length) setStatus("Opened, but markers.txt had problems: " + p.problems.join("; "), "warn");
+    render();
+  }
+
+  function showPhoto(handle) {
+    handle.getFile().then(function (f) {
+      var img = $("img");
+      if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+      img.dataset.url = URL.createObjectURL(f);
+      img.src = img.dataset.url;
+    });
+  }
+  $("p-photo").addEventListener("change", function () {
+    var h = state.photos.find(function (x) { return x.name === $("p-photo").value; });
+    state.project.image = h.name; showPhoto(h); dirty();
+  });
+
+  /* ---------- Project fields ---------- */
+  [["p-title", "title"], ["p-alt", "alt"], ["p-service", "service"], ["p-link", "serviceHref"]].forEach(function (pair) {
+    $(pair[0]).addEventListener("input", function () { state.project[pair[1]] = $(pair[0]).value; dirty(); });
+  });
+
+  /* ---------- Markers ---------- */
+  var photoEl = $("photo");
+  function pct(ev) {
+    var r = photoEl.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(100, Math.round(((ev.clientX - r.left) / r.width) * 1000) / 10)),
+      y: Math.max(0, Math.min(100, Math.round(((ev.clientY - r.top) / r.height) * 1000) / 10))
+    };
+  }
+  photoEl.addEventListener("click", function (ev) {
+    if (!state.project || ev.target.classList.contains("marker") || dragMoved) return;
+    var p = pct(ev);
+    state.project.markers.push({ x: p.x, y: p.y, title: "", body: "", detail: "", link: "" });
+    state.sel = state.project.markers.length - 1;
+    dirty(); render();
+    $("m-title").focus();
+  });
+
+  var drag = null, dragMoved = false;
+  photoEl.addEventListener("pointerdown", function (ev) {
+    if (!ev.target.classList.contains("marker")) return;
+    var i = +ev.target.dataset.i;
+    select(i); /* re-renders the markers, so grab the fresh button */
+    var el = photoEl.querySelector('.marker[data-i="' + i + '"]');
+    drag = { i: i, el: el }; dragMoved = false;
+    photoEl.setPointerCapture(ev.pointerId);
+  });
+  photoEl.addEventListener("pointermove", function (ev) {
+    if (!drag) return;
+    var p = pct(ev), m = state.project.markers[drag.i];
+    if (Math.abs(p.x - m.x) + Math.abs(p.y - m.y) < 0.3) return;
+    m.x = p.x; m.y = p.y; dragMoved = true;
+    drag.el.style.left = m.x + "%"; drag.el.style.top = m.y + "%";
+    $("m-pos").textContent = posText(m);
+  });
+  photoEl.addEventListener("pointerup", function () {
+    if (drag && dragMoved) dirty();
+    drag = null;
+    setTimeout(function () { dragMoved = false; }, 0);
+  });
+
+  function posText(m) { return "Position: " + m.x + "% from the left, " + m.y + "% from the top"; }
+
+  function select(i) { state.sel = i; render(); }
+
+  function render() {
+    var p = state.project; if (!p) return;
+    photoEl.querySelectorAll(".marker").forEach(function (b) { b.remove(); });
+    p.markers.forEach(function (m, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "marker" + (i === state.sel ? " on" : "");
+      b.dataset.i = i; b.textContent = i + 1;
+      b.style.left = m.x + "%"; b.style.top = m.y + "%";
+      b.setAttribute("aria-label", "Marker " + (i + 1) + (m.title ? ": " + m.title : ""));
+      photoEl.appendChild(b);
+    });
+    $("no-markers").hidden = p.markers.length > 0;
+    $("list").innerHTML = "";
+    p.markers.forEach(function (m, i) {
+      var li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.className = i === state.sel ? "on" : "";
+      b.innerHTML = '<span class="n">' + (i + 1) + "</span><span></span>";
+      b.lastChild.textContent = m.title || "(no title yet)";
+      b.addEventListener("click", function () { select(i); });
+      li.appendChild(b); $("list").appendChild(li);
+    });
+    var m = p.markers[state.sel];
+    $("marker-card").hidden = !m;
+    if (m) {
+      $("m-heading").textContent = "Marker " + (state.sel + 1);
+      $("m-pos").textContent = posText(m);
+      if (document.activeElement !== $("m-title")) $("m-title").value = m.title;
+      if (document.activeElement !== $("m-body")) $("m-body").value = m.body;
+      if (document.activeElement !== $("m-tag")) $("m-tag").value = m.detail;
+      fillLinks($("m-link"), m.link);
+      $("m-up").disabled = state.sel === 0;
+      $("m-down").disabled = state.sel === p.markers.length - 1;
+    }
+  }
+
+  [["m-title", "title"], ["m-body", "body"], ["m-tag", "detail"], ["m-link", "link"]].forEach(function (pair) {
+    $(pair[0]).addEventListener("input", function () {
+      var m = state.project.markers[state.sel]; if (!m) return;
+      m[pair[1]] = $(pair[0]).value; dirty();
+      if (pair[1] === "title") render();
+    });
+  });
+  function move(d) {
+    var a = state.project.markers, i = state.sel, j = i + d;
+    if (j < 0 || j >= a.length) return;
+    var t = a[i]; a[i] = a[j]; a[j] = t; state.sel = j; dirty(); render();
+  }
+  $("m-up").addEventListener("click", function () { move(-1); });
+  $("m-down").addEventListener("click", function () { move(1); });
+  $("m-del").addEventListener("click", function () {
+    var m = state.project.markers[state.sel];
+    if (!confirm('Delete marker ' + (state.sel + 1) + (m.title ? ' "' + m.title + '"' : "") + "?")) return;
+    state.project.markers.splice(state.sel, 1);
+    state.sel = Math.min(state.sel, state.project.markers.length - 1);
+    dirty(); render();
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (!state.project || state.sel < 0) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    var step = ev.shiftKey ? 2 : 0.5, m = state.project.markers[state.sel], k = ev.key;
+    if (k === "ArrowLeft") m.x -= step; else if (k === "ArrowRight") m.x += step;
+    else if (k === "ArrowUp") m.y -= step; else if (k === "ArrowDown") m.y += step; else return;
+    ev.preventDefault();
+    m.x = Math.max(0, Math.min(100, Math.round(m.x * 10) / 10));
+    m.y = Math.max(0, Math.min(100, Math.round(m.y * 10) / 10));
+    dirty(); render();
+  });
+
+  /* ---------- Saving ---------- */
+  $("save").addEventListener("click", function () {
+    var p = state.project;
+    var missing = p.markers.map(function (m, i) { return !m.title || !m.body ? i + 1 : 0; }).filter(Boolean);
+    if (missing.length && !confirm("Marker " + missing.join(", ") + " is missing a title or text. Markers without both are left off the website. Save anyway?")) return;
+    var text = F.format(p);
+    var done = function (where) {
+      state.dirty = false; $("save").disabled = true;
+      setStatus("Saved " + where + ". To publish: push to GitHub (Netlify rebuilds), or run node scripts/build-projects.js before a drag-and-drop deploy.", "ok");
+    };
+    if (state.dir && state.root) {
+      var wrote = false;
+      writeFile(state.dir, "markers.txt", text)
+        .then(function () { wrote = true; return rebuild(); })
+        .then(function (r) {
+          state.dirty = false; $("save").disabled = true;
+          var skipped = r.warnings.filter(function (w) { return w.indexOf("craftsmanship/" + state.folder) >= 0; });
+          setStatus("Saved. The Behind the Tile page is updated: refresh it in your browser to see the change." +
+            (skipped.length ? " Note: " + skipped.join("; ") : "") +
+            " (To put it online, upload or push the website folder as usual.)", skipped.length ? "warn" : "ok");
+        })
+        .catch(function (e) {
+          if (wrote) {
+            state.dirty = false; $("save").disabled = true;
+            setStatus("Saved markers.txt, but the page list couldn't be updated (" + e.message + "). Click Update photo lists to try again.", "warn");
+            return;
+          }
+          download(text);
+          setStatus("Couldn't save into the folder (" + e.message + "), so markers.txt was downloaded instead. Move it into craftsmanship/" + state.folder + "/ and click Update photo lists.", "warn");
+        });
+    } else {
+      download(text);
+      done("markers.txt to your Downloads folder. Move it into the photo's folder, then run node scripts/build-projects.js so the page picks it up");
+    }
+  });
+  function download(text) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    a.download = "markers.txt"; document.body.appendChild(a); a.click(); a.remove();
+  }
+  window.addEventListener("beforeunload", function (ev) {
+    if (state.dirty) { ev.preventDefault(); ev.returnValue = ""; }
+  });
+
+  /* Test hooks: open a folder handle or files without the picker dialog. */
+  window.__markerEditorOpenSite = openSite;
+  window.__markerEditorLoad = function (text, files) {
+    state.dir = null; state.folder = "test";
+    state.photos = files.map(function (f) { return { name: f.name, getFile: function () { return Promise.resolve(f); } }; });
+    load(text, state.photos);
+  };
+})();
+</script>
+</body>
+</html>

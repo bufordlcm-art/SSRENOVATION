@@ -49,11 +49,11 @@
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 34px 16px 14px;
-  background: linear-gradient(to top, rgba(20, 18, 15, 0.72), rgba(20, 18, 15, 0));
-  color: var(--paper);
-  font-size: 11.5px;
-  letter-spacing: 0.03em;
+  padding: 40px 18px 16px;
+  background: linear-gradient(to top, rgba(20, 18, 15, 0.82), rgba(20, 18, 15, 0));
+  color: var(--color-on-dark);
+  font-size: 15px;
+  letter-spacing: 0.01em;
 }
 
 .detail-link {
@@ -61,7 +61,7 @@
 }
 
 .detail-link .text-link {
-  font-size: 12.5px;
+  font-size: 15px;
 }
 
 /* Materials */
@@ -82,15 +82,16 @@
 .mat-card h3 {
   margin: 16px 0 8px;
   font-family: var(--serif);
-  font-weight: 400;
-  font-size: 1.25rem;
+  font-weight: 500;
+  font-size: 24px;
   line-height: 1.2;
+  color: var(--color-heading);
 }
 
 .mat-card p {
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--color-text);
 }
 
 .mat-swatch {
@@ -102,8 +103,9 @@
 
 .mat-note {
   margin-top: 20px;
-  font-size: 11.5px;
-  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
 }
 
 /* Swatch previews — simulated, not product samples */
@@ -171,7 +173,7 @@
 }
 
 .steps.five .step h3 {
-  font-size: 1.12rem;
+  font-size: 22px;
 }
 
 /* FAQ link */
@@ -181,12 +183,12 @@
 }
 
 .faq-cta .text-link {
-  font-size: 12.5px;
+  font-size: 15px;
 }
 
 /* Responsive */
 
-@media (max-width: 980px) {
+@media (max-width: 1180px) {
   .mat-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -215,7 +217,7 @@
   }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 760px) {
   .mat-grid {
     grid-template-columns: 1fr;
   }
@@ -257,7 +259,7 @@
   }
 
   .brand-sub {
-    font-size: 7.5px;
+    font-size: 10px;
     letter-spacing: 0.14em;
   }
 

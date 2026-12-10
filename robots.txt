@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /tools/
 
-Sitemap: https://www.showerandspace.com/sitemap.xml
+Sitemap: https://ssrenovation.netlify.app/sitemap.xml

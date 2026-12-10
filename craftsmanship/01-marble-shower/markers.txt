@@ -1,0 +1,35 @@
+# Behind the Tile craftsmanship photo. Edit with tools/marker-editor.html,
+# or by hand: Position is left, top in percent of the photo (0-100).
+Title: Marble-look tub and shower
+Photo: marble-shower-tub.webp
+Photo description: Marble-look tile shower over a tub with a recessed niche and brushed nickel trim
+Service: Bathroom renovation
+Service link: services.html#bathrooms
+
+--- Marker 1 ---
+Position: 66, 34
+Title: Large-format layout
+Tag: Layout planning
+Link: services.html#showers
+Text: Joints are planned as a field rather than patched around the fixtures, so the tile reads calm from the doorway.
+
+--- Marker 2 ---
+Position: 49.9, 25.5
+Title: Fixture alignment
+Tag: Fixture placement
+Link: services.html#showers
+Text: The showerhead, valve and tub spout share a centerline on the wet wall — a small detail that makes the finished room feel intentional.
+
+--- Marker 3 ---
+Position: 39.2, 69.6
+Title: Valve height
+Tag: Trim coordination
+Link: services.html#bathrooms
+Text: Trim is set for comfortable reach and aligned with the tile course, not cut in wherever the rough-in landed.
+
+--- Marker 4 ---
+Position: 73.4, 56.8
+Title: Wall transition
+Tag: Edge finishing
+Link: behind-the-tile.html#tile-work
+Text: Tile terminates at the door casing with a clean, straight edge and a grout line that follows the opening.
