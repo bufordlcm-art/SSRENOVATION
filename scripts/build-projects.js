@@ -6,9 +6,9 @@
     craftsmanship/<photo>/ (photo + markers.txt) → assets/js/craft-data.js
 
   Netlify runs this on every deploy from Git (see netlify.toml).
-  The marker editor (tools/marker-editor.html) does the same thing when you
-  click Save, so you only need to run this by hand after adding project
-  folders without using the editor:   node scripts/build-projects.js
+  Run it by hand after changing the folders:   node scripts/build-projects.js
+  (These folders are the fallback; the site admin at /admin is the main way
+  to manage projects and markers.)
   No packages are needed. The logic lives in assets/js/site-builder.js.
 */
 "use strict";

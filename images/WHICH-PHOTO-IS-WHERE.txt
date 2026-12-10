@@ -55,5 +55,5 @@ images/_old-unused/
 OTHER PHOTO FOLDERS
   projects/      Projects gallery (one folder per job). See
                  projects/HOW-TO-ADD-A-PROJECT.txt
-  craftsmanship/ Behind the Tile photos with clickable markers. Edit with
-                 tools/marker-editor.html ("Open the website folder")
+  craftsmanship/ Behind the Tile photos with clickable markers (the
+                 starting version; edit them in the site admin at /admin)

@@ -1,4 +1,3 @@
 Title: Mosaic & outlet detail
-Label: Representative image
 
 Pattern-matched tile around new outlets.

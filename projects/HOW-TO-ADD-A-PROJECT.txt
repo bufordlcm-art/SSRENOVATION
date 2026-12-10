@@ -1,51 +1,27 @@
 HOW TO ADD A PROJECT TO THE WEBSITE
 ===================================
 
-1. Pick the right folder:
-     projects/bathrooms/   for bathroom and shower jobs
-     projects/kitchens/    for kitchen jobs
+THE EASY WAY: THE SITE ADMIN
+1. Go to https://ssrenovation.netlify.app/admin/ and log in.
+2. Projects > "+ New project". Type a title and pick Bathrooms, Kitchens
+   or Other renovations.
+3. Drop the photos in (straight from the phone is fine; they are shrunk
+   automatically). The first photo is the cover; use the arrows or
+   "Make cover" to change the order.
+4. Optional: a description, and one photo marked Before and one After for
+   a drag slider.
+5. Leave it as Draft and click Preview to check it, then choose Published
+   and click "Save changes". It is on the website straight away. No
+   upload or deploy needed.
 
-2. Make a new folder inside it for the project. Use a short name with
-   dashes instead of spaces, for example:
-     projects/bathrooms/10-smith-master-bath
-   The number at the front only sets the order on the website (lowest first).
-   The name becomes the project title if you don't give one below.
+THE FOLDERS IN THIS projects/ FOLDER
+These are the original project photos, built into the website files. The
+site shows them only until the projects are imported into the admin
+(Projects > "Import the current projects"). After that, the admin is what
+the website shows, and these folders are just a backup copy.
 
-3. Put the photos in that folder (.jpg, .png or .webp).
-   - They show in file-name order, so name them 01.jpg, 02.jpg, 03.jpg ...
-   - The first one is the cover photo on the Projects page.
-     (Or name one "cover.jpg" to make it the cover.)
-   - Phone photos are big. Shrink them to about 2000 pixels wide
-     (under ~1 MB each) so the site stays fast.
-
-4. Optional: add a file called description.txt in the same folder.
-   Copy this layout (every line is optional):
-
-     Title: Smith master bath
-     Location: Suwanee, GA
-     Label: Before & after
-
-     Write a few sentences about the job here. Leave a blank line
-     between paragraphs.
-
-5. Update the website's list of projects:
-   - Double-click tools/marker-editor.html (in Chrome or Edge).
-   - Click "Open the website folder", pick the main website folder
-     (the one with index.html), and allow editing.
-   - The lists update as soon as the folder opens. If the editor is
-     already open, click "Update photo lists" instead.
-   - The yellow note names any folder that was left out (for example a
-     folder with no photos in it yet).
-   Refresh the Projects page and the new project is there.
-
-   Do this again EVERY time you add, delete, rename or move a project
-   folder or photo. Until you do, the website still shows the old list.
-   (Or run  node scripts/build-projects.js  if you prefer the command line.)
-
-6. Put it online: upload or push the website folder the way you normally
-   do. If the site is connected to GitHub, Netlify also updates the lists
-   by itself on every push.
-
-To hide a project without deleting it, put an underscore at the start of
-its folder name (for example _smith-master-bath). To remove it, delete
-the folder, update the photo lists (step 5) and publish again.
+If you ever need the folder method again: one folder per project inside
+projects/bathrooms/ or projects/kitchens/, photos named 01.jpg, 02.jpg ...,
+an optional description.txt (Title:, Location:, Label:, then the text),
+then run  node scripts/build-projects.js  (Netlify also runs it on every
+deploy).

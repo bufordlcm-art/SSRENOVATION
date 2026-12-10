@@ -78,6 +78,7 @@ shower-and-space/
 │   │   ├── kitchens.css
 │   │   └── behind-the-tile.css
 │   └── js/
+│       ├── live.js              loads admin content (/api/public), falls back to the files
 │       ├── main.js
 │       ├── projects.js          renders projects.html / project.html
 │       ├── projects-data.js     generated, do not edit
@@ -86,10 +87,14 @@ shower-and-space/
 │       ├── site-data.js
 │       ├── craft.js
 │       └── estimate-form.js
+├── package.json                 packages for the admin function
+├── admin/                       the site admin at /admin (not indexed)
+│   └── index.html  admin.js  admin.css
+├── netlify/
+│   ├── functions/api.mjs        Netlify Function behind /api/*
+│   └── lib/core.mjs             its logic: login, Blobs storage, validation
 ├── scripts/
 │   └── build-projects.js        lists /projects and /craftsmanship
-├── tools/
-│   └── marker-editor.html       private, never deployed
 ├── craftsmanship/<photo>/       Behind the Tile photo + markers.txt
 ├── projects/                    gallery photos, one folder per project
 │   ├── HOW-TO-ADD-A-PROJECT.txt
@@ -147,11 +152,52 @@ Use one consistent host (with or without `www`) and keep it the same in the Goog
 
 Do not trigger a Netlify deploy until the owner authorizes it.
 
+## Site admin (`/admin`)
+
+A private dashboard at `https://<site>/admin/` where the owner manages content without touching files or redeploying:
+
+- **Projects:** create, edit, delete and reorder projects (Bathrooms, Kitchens, Other renovations); upload several photos at once (shrunk in the browser to 2000 px WebP before upload); reorder photos, choose the cover, write photo descriptions; mark a Before and an After photo for a drag slider on the project page, and optionally show that pair on the homepage; keep a project as a Draft and Preview it (`project.html?id=…&preview=1`, visible only when logged in) before publishing. "Import the current projects" copies the folder-based projects in once.
+- **Edit pages / Photo library / Colors & fonts:** see "Visual editor" below.
+- **Page text (All text tab):** every heading, paragraph, list item and FAQ question inside the page content (tagged `data-edit="<page>/<n>"` in the HTML) can be changed; `*word*` gives italics and line breaks are kept. Headers, menus, the footer, the form and the phone number are not editable here. If you add new text to a page by hand, give it a new unused `data-edit` key on that page; never renumber existing keys, or saved text lands on the wrong element.
+- **Behind the Tile:** the marker editor (click to add, drag to move, title/tag/text/link), replace or add photos.
+- **Backup:** download everything (JSON + all photos) as a .zip, restore a backup, and delete photos nothing uses.
+
+How it works:
+
+- `netlify/functions/api.mjs` (one function at `/api/*`) with the logic in `netlify/lib/core.mjs`.
+- Storage is **site-wide** Netlify Blobs (`getStore`, not deploy stores), so content survives every deploy: store `ss-content` (projects.json, text.json, craft.json), `ss-media` (photos) and `ss-auth` (failed logins). Strong consistency.
+- `assets/js/live.js` loads `/api/public` on every page and applies it before the page scripts run (`SS_LIVE.ready`). If the request fails, takes over 3 s, or the site is opened from a folder, the pages use the files in the repository instead. Before any project is saved in the admin, the site keeps showing the folder projects.
+- `/api/public` is cached on Netlify's CDN and purged on every save (cache tag `ss-content`); photos (`/api/media/<id>`) never change, so they are cached for a year.
+- **Login:** the username and password live only in Netlify environment variables. Login sets a signed, HttpOnly, Secure, SameSite=Strict cookie for 12 hours. Five wrong attempts from one address lock it for 15 minutes. Every change needs that cookie plus an `x-ss-admin` header; uploads are checked by their file bytes (JPG, PNG, WebP, AVIF, max 5 MB) and every saved field is validated and length-limited. Owner text is always displayed as text, never as HTML. Marker links can only point to pages of this site.
+
+Setup (once):
+
+1. **Deploy from Git (GitHub) or the Netlify CLI.** The function needs `npm install` of `package.json` during the build; a drag-and-drop deploy does not do that.
+2. Netlify > Site configuration > Environment variables: add `ADMIN_USERNAME` and `ADMIN_PASSWORD` (mark as secret). Optional: `ADMIN_SESSION_SECRET` (any long random text). Changing the password signs everyone out.
+3. Deploy, open `/admin/`, log in, and click **Import the current projects**.
+
+### Visual editor, photo library, colors & fonts
+
+- **Edit pages** opens the real page inside the dashboard (`?edit=1`, loads `admin/editor.js`). Click to select; double-click text to type; **✥ Move** and the corner handle move and resize any text or photo; drag a library photo onto a picture to swap it, or onto empty space to add a new photo; **+ Text box** adds styled text (font, size, color, background, alignment). Delete hides existing items (bring back with “Show hidden items”); Ctrl+Z undoes.
+- Free positions apply on screens 900 px and wider. On phones moved items return to their normal place and added items stack at the end of their section, so nothing falls off small screens. Stored per page in `layout.json`.
+- **Photo library**: folders and subfolders, upload once and reuse anywhere (projects, pages, Behind the Tile). Every upload lands in it. “Import website photos” copies the photos the pages already use. Stored in `library.json`; swapped page photos (with focus point and zoom) in `images.json`.
+- **Colors & fonts**: the site's color tokens (`--color-*` in `styles.css`), heading/text fonts (Google Fonts list in `admin/site-config.js`) and corner roundness, with a live preview. Stored in `theme.json`, applied by `live.js`, cached by `assets/js/theme-boot.js` so returning visitors see no flash.
+
+### Reusing the admin on another site
+
+Copy `admin/`, `netlify/`, `package.json`, `assets/js/live.js` and `assets/js/theme-boot.js`, then:
+1. Edit `admin/site-config.js` (pages, link list, color tokens and their original values, fonts).
+2. In each page: load `theme-boot.js` in `<head>` and `live.js` before the page scripts; wrap page scripts that render content in `SS_LIVE.ready(fn)`.
+3. Tag the HTML: `data-edit="<page>/<n>"` on editable text, `data-img="<page>/i<n>"` on photos, `data-section="<page>/s<n>"` on sections (one-off scripts did this here). Keys must stay stable once content is saved.
+4. Use CSS custom properties for colors and fonts so the design panel can change them.
+
+Local testing: `npx netlify dev` runs the function with a local Blobs sandbox (it cannot see the live content).
+
 ## Editing content
 
 | What | Where |
 | --- | --- |
-| Craftsmanship markers | `craftsmanship/<photo>/markers.txt` (edit with `tools/marker-editor.html`) |
+| Projects, photos, page text, Behind the Tile markers | the site admin at `/admin` (see "Site admin" above); the files are the fallback |
 | Layers and stages | `assets/js/site-data.js` |
 | Phone, email, hours, service area and page copy shown on the site | the relevant `.html` files (shared header/footer blocks and the contact page) |
 | Shared design system | `assets/css/styles.css` |
@@ -176,7 +222,7 @@ projects/
     └── …
 ```
 
-- `scripts/build-projects.js` (or **Update photo lists** in the marker editor) scans these folders and writes `assets/js/projects-data.js`. Never edit that file by hand.
+- `scripts/build-projects.js` scans these folders and writes `assets/js/projects-data.js`. Never edit that file by hand.
 - `projects.html` shows one card per folder (cover photo, title, label, photo count), with the Bathrooms/Kitchens filters. Each card opens `project.html?id=<category>/<folder>`, which shows the description and every photo with the lightbox, plus links to the previous and next project.
 - `description.txt` is optional. Its first lines can be `Title:`, `Location:`, `Label:` and `Cover:`. After a blank line, the rest is the description; separate paragraphs with a blank line. Without a title, the folder name is used (a leading number is dropped and dashes become spaces).
 - Sorting: folders and photos are sorted by name, numbers in natural order. The first photo is the cover unless a file is named `cover.*` or `Cover:` names one.
@@ -190,7 +236,7 @@ projects/
 1. Make a folder in `projects/bathrooms/` or `projects/kitchens/`, for example `projects/bathrooms/10-smith-master-bath`.
 2. Add the photos, named `01.jpg`, `02.jpg` … in the order they should appear.
 3. Optionally add `description.txt` (see above). Keep it factual: no unconfirmed locations, dates or materials.
-4. Update the list: open `tools/marker-editor.html`, click **Open the website folder**, then **Update photo lists** (or run `node scripts/build-projects.js`). Refresh `projects.html` to check it. Netlify also rebuilds on every Git deploy.
+4. Update the list: run `node scripts/build-projects.js` (Netlify also runs it on every deploy). Once projects are imported into the site admin, the admin's list is what the site shows.
 
 To replace a photo, swap the file in the project folder and rebuild. To merge two projects, move the photos into one folder and delete the empty one.
 
@@ -218,7 +264,7 @@ craftsmanship/
 
 `markers.txt` holds the tab name, photo description, service link, and one block per marker (`Position: left, top` in percent, `Title`, optional `Tag` and `Link`, and `Text`). `assets/js/markers-format.js` defines the format and is shared by the build script and the editor. `scripts/build-projects.js` turns the folders into `assets/js/craft-data.js`. Folders sort by name, and a folder starting with `_` is hidden.
 
-**Marker editor:** open `tools/marker-editor.html` in Chrome or Edge (double-click it) and click **Open the website folder**: pick the main folder (the one with `index.html`) and allow editing. Choose a photo from the list, click the photo to add a marker, type its title and text, drag a marker to move it (arrow keys nudge it), then **Save markers**. Save writes `markers.txt` and immediately rebuilds `assets/js/craft-data.js` and `assets/js/projects-data.js` with the same code Netlify uses (`assets/js/site-builder.js`), so refreshing the page shows the change with no command to run. Opening the website folder runs the same rebuild straight away and lists any folder it left out (e.g. a project folder with no photos); **Update photo lists** re-runs it while the editor is open. On the Projects pages, a card or photo whose file is missing hides itself instead of leaving an empty box. Browsers without folder access (e.g. Firefox) fall back to downloading `markers.txt`; then run `node scripts/build-projects.js`. The editor is never deployed: `netlify.toml` returns 404 for `/tools/*` and `/scripts/*`, `robots.txt` disallows `/tools/`, and the page is `noindex`.
+**Behind the Tile markers** are edited in the site admin (**Behind the Tile** tab). `craftsmanship/<photo>/markers.txt` holds the starting version that the site falls back to.
 
 ### Add or replace a before-and-after pair
 
@@ -290,6 +336,6 @@ There is no build step or shipped test runner. These checks were run while build
 
 ## Future idea: Google Drive photo folder (not implemented)
 
-A possible later enhancement is to let the owner drop finished-project photos into a shared Google Drive folder and have them appear in the gallery. This is documented as an idea only. Nothing in this revision connects to Google Drive: there are no Google APIs, OAuth, credentials, serverless functions, automated image fetching or caching, and the site works entirely from the files in this repository.
+A possible later enhancement is to let the owner drop finished-project photos into a shared Google Drive folder and have them appear in the gallery. This is documented as an idea only. Nothing connects to Google Drive: there are no Google APIs or Google credentials. (The site admin uses Netlify Functions and Netlify Blobs, described above, not Google Drive.)
 
 If it is approved later, a simple path would be: export photos from Drive, optimize them to WebP (~1600 px long edge), and drop them into a project folder under `/projects` as described above. Any automated sync would need a separate decision on cost, privacy and who maintains it.

@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..600;1,400..500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=5">
+<script src="assets/js/theme-boot.js"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -91,11 +92,11 @@
 
 <main id="main">
 
-  <section class="page-head">
+  <section class="page-head" data-section="contact/s1">
     <div class="container">
       <span class="label">Contact</span>
-      <h1>Let's talk about <em>your room.</em></h1>
-      <p>Free estimate and a straightforward conversation. Call or text if you would rather just talk it through — or send a few details and we will arrange a walkthrough.</p>
+      <h1 data-edit="contact/1">Let's talk about <em>your room.</em></h1>
+      <p data-edit="contact/2">Free estimate and a straightforward conversation. Call or text if you would rather just talk it through — or send a few details and we will arrange a walkthrough.</p>
       <div class="meta-row">
         <span>Mon–Sat, 9am–7pm</span>
         <span class="dot" aria-hidden="true"></span>
@@ -106,13 +107,13 @@
     </div>
   </section>
 
-  <section class="section" id="estimate">
+  <section class="section" id="estimate" data-section="contact/s2">
     <div class="container contact-grid">
       <div>
         <div class="info-block">
           <span class="label">Call or text</span>
           <a class="phone-big" href="tel:+15412208617">(541) 220-8617</a>
-          <p class="muted" style="font-size:16px;margin-top:10px">Call or text us. If you reach voicemail, leave the room you are thinking about and a good time to call back.</p>
+          <p class="muted" style="font-size:16px;margin-top:10px" data-edit="contact/3">Call or text us. If you reach voicemail, leave the room you are thinking about and a good time to call back.</p>
         </div>
 
         <div class="info-block">
@@ -324,9 +325,9 @@
         <div style="margin-top:26px">
           <span class="label">What happens next</span>
           <ol class="ticks" style="counter-reset:step">
-            <li>We review your request and photos.</li>
-            <li>A short call to arrange a free on-site walkthrough.</li>
-            <li>A written estimate with a clear scope and timeline.</li>
+            <li data-edit="contact/4">We review your request and photos.</li>
+            <li data-edit="contact/5">A short call to arrange a free on-site walkthrough.</li>
+            <li data-edit="contact/6">A written estimate with a clear scope and timeline.</li>
           </ol>
         </div>
       </div>
@@ -334,32 +335,32 @@
   </section>
 
   <!-- General questions for every kind of job (room-specific ones are on Bathrooms and Kitchens) -->
-  <section class="section section-alt" id="questions">
+  <section class="section section-alt" id="questions" data-section="contact/s3">
     <div class="container">
       <div class="section-head reveal">
         <div>
           <span class="label">Questions</span>
-          <h2 class="section-title" style="margin-top:14px">Before you call.</h2>
+          <h2 class="section-title" style="margin-top:14px" data-edit="contact/7">Before you call.</h2>
         </div>
-        <p>Straight answers to the things homeowners ask first, whatever the room. Anything else, just pick up the phone.</p>
+        <p data-edit="contact/8">Straight answers to the things homeowners ask first, whatever the room. Anything else, just pick up the phone.</p>
       </div>
 
       <div class="faq reveal">
         <details>
-          <summary>How do estimates work?<span class="plus" aria-hidden="true"></span></summary>
-          <p>We visit the room, measure and talk through the scope, then put the work into a written estimate so you can see what is included. The estimate is free and itemised, so you can see where the money goes and adjust before committing. If you already have a designer or material list, bring it — it helps the estimate match what you have in mind.</p>
+          <summary><span data-edit="contact/9">How do estimates work?</span><span class="plus" aria-hidden="true"></span></summary>
+          <p data-edit="contact/10">We visit the room, measure and talk through the scope, then put the work into a written estimate so you can see what is included. The estimate is free and itemised, so you can see where the money goes and adjust before committing. If you already have a designer or material list, bring it — it helps the estimate match what you have in mind.</p>
         </details>
         <details>
-          <summary>Can I supply my own tile or fixtures?<span class="plus" aria-hidden="true"></span></summary>
-          <p>Yes. Many clients do. Send the specifications before ordering so we can confirm sizes, lead times and that the materials suit the installation — it is much easier to catch a problem before the boxes arrive.</p>
+          <summary><span data-edit="contact/11">Can I supply my own tile or fixtures?</span><span class="plus" aria-hidden="true"></span></summary>
+          <p data-edit="contact/12">Yes. Many clients do. Send the specifications before ordering so we can confirm sizes, lead times and that the materials suit the installation — it is much easier to catch a problem before the boxes arrive.</p>
         </details>
         <details>
-          <summary>Do you handle permits and inspections?<span class="plus" aria-hidden="true"></span></summary>
-          <p>Some projects need a permit, depending on plumbing, electrical or structural changes and on your city. Where the work requires one, we will say so at the estimate stage and walk you through what is needed for your address.</p>
+          <summary><span data-edit="contact/13">Do you handle permits and inspections?</span><span class="plus" aria-hidden="true"></span></summary>
+          <p data-edit="contact/14">Some projects need a permit, depending on plumbing, electrical or structural changes and on your city. Where the work requires one, we will say so at the estimate stage and walk you through what is needed for your address.</p>
         </details>
         <details>
-          <summary>Do you work outside Suwanee?<span class="plus" aria-hidden="true"></span></summary>
-          <p>We work across North Atlanta, including Sugar Hill, Duluth, Johns Creek, Lawrenceville, Buford, Cumming, Alpharetta, Roswell and Norcross. If you are a little further out, call and ask.</p>
+          <summary><span data-edit="contact/15">Do you work outside Suwanee?</span><span class="plus" aria-hidden="true"></span></summary>
+          <p data-edit="contact/16">We work across North Atlanta, including Sugar Hill, Duluth, Johns Creek, Lawrenceville, Buford, Cumming, Alpharetta, Roswell and Norcross. If you are a little further out, call and ask.</p>
         </details>
       </div>
     </div>
@@ -430,7 +431,8 @@
   </div>
 </footer>
 
-<script src="assets/js/main.js?v=5"></script>
+<script src="assets/js/live.js?v=2"></script>
+<script src="assets/js/main.js?v=6"></script>
 <script src="assets/js/estimate-form.js?v=7"></script>
 </body>
 </html>

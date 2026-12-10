@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /tools/
+Disallow: /admin/
+Disallow: /api/
 
 Sitemap: https://ssrenovation.netlify.app/sitemap.xml

@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..600;1,400..500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=5">
+<script src="assets/js/theme-boot.js"></script>
 
 <link rel="canonical" href="https://ssrenovation.netlify.app/reviews.html">
 <meta property="og:type" content="website">
@@ -68,11 +69,11 @@
 
 <main id="main">
 
-  <section class="page-head">
+  <section class="page-head" data-section="reviews/s1">
     <div class="container">
       <span class="label">Reviews</span>
-      <h1>Five stars, <em>in their words.</em></h1>
-      <p>We are a small company, so every review matters. These are the words of the homeowners we have worked with — shown as they appear on our Google Business Profile.</p>
+      <h1 data-edit="reviews/1">Five stars, <em>in their words.</em></h1>
+      <p data-edit="reviews/2">We are a small company, so every review matters. These are the words of the homeowners we have worked with — shown as they appear on our Google Business Profile.</p>
       <div class="meta-row">
         <span class="stars" aria-label="Rated 5 out of 5">★★★★★</span>
         <span>5.0 on Google</span>
@@ -84,7 +85,7 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-section="reviews/s2">
     <div class="container">
       <div class="rating-band reveal">
         <span class="rating-score">5.0</span>
@@ -97,19 +98,19 @@
       <div class="review-grid">
         <article class="review reveal">
           <span class="stars" aria-hidden="true">★★★★★</span>
-          <blockquote>“Nick did an amazing job with our shower remodel. Everything was done clean, on time, and very professionally. Highly recommend!”</blockquote>
+          <blockquote data-edit="reviews/3">“Nick did an amazing job with our shower remodel. Everything was done clean, on time, and very professionally. Highly recommend!”</blockquote>
           <footer><strong>Dima</strong>Google review · 10 months ago</footer>
         </article>
 
         <article class="review reveal">
           <span class="stars" aria-hidden="true">★★★★★</span>
-          <blockquote>“Thank you so much, for the great job Nick did. He worked very professionally and carefully. Thanks to him, our fireplace looks very modern and has a chance for a second life. The space turned out beautiful and neat, and spending evenings by it is a pleasure.”</blockquote>
+          <blockquote data-edit="reviews/4">“Thank you so much, for the great job Nick did. He worked very professionally and carefully. Thanks to him, our fireplace looks very modern and has a chance for a second life. The space turned out beautiful and neat, and spending evenings by it is a pleasure.”</blockquote>
           <footer><strong>Oksana</strong>Google review · 4 months ago</footer>
         </article>
 
         <article class="review reveal">
           <span class="stars" aria-hidden="true">★★★★★</span>
-          <blockquote>“I was looking to start a major master bedroom bathroom renovation and called Nick at S&amp;S Shower and Space Renovation LLC for a quote. From the start, Nick was incredible — he provided brilliant design ideas for the layout that I hadn't even considered.”</blockquote>
+          <blockquote data-edit="reviews/5">“I was looking to start a major master bedroom bathroom renovation and called Nick at S&amp;S Shower and Space Renovation LLC for a quote. From the start, Nick was incredible — he provided brilliant design ideas for the layout that I hadn't even considered.”</blockquote>
           <footer><strong>Google review</strong>Master bath renovation · 10 months ago</footer>
         </article>
       </div>
@@ -125,7 +126,7 @@
             <span class="tag">Careful work</span>
             <span class="tag">Attention to detail</span>
           </div>
-          <p style="font-size:16px;color:var(--color-text-secondary);max-width:70ch">Reviews are collected by Google, not by us. You can read every one — and leave your own after your project — on our Google Business Profile.</p>
+          <p style="font-size:16px;color:var(--color-text-secondary);max-width:70ch" data-edit="reviews/6">Reviews are collected by Google, not by us. You can read every one — and leave your own after your project — on our Google Business Profile.</p>
           <div>
             <a class="btn btn-outline" href="https://maps.app.goo.gl/cdxX7ENczmfkjSGV6" target="_blank" rel="noopener">Read on Google <span class="ico" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 9 9 3M4 3h5v5"/></svg></span></a>
           </div>
@@ -134,12 +135,12 @@
     </div>
   </section>
 
-  <section class="cta-band" style="padding-top:0">
+  <section class="cta-band" style="padding-top:0" data-section="reviews/s3">
     <div class="container">
       <div class="cta reveal">
         <div>
           <span class="label">Next review</span>
-          <h2>Your bathroom could be the <em>next one.</em></h2>
+          <h2 data-edit="reviews/7">Your bathroom could be the <em>next one.</em></h2>
         </div>
         <div class="cta-actions">
           <a class="btn btn-light" href="contact.html">Request an estimate <span class="ico" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 9 9 3M4 3h5v5"/></svg></span></a>
@@ -217,6 +218,7 @@
   </div>
 </footer>
 
-<script src="assets/js/main.js?v=5"></script>
+<script src="assets/js/live.js?v=2"></script>
+<script src="assets/js/main.js?v=6"></script>
 </body>
 </html>

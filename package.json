@@ -1,0 +1,9 @@
+{
+  "name": "shower-and-space-site",
+  "private": true,
+  "description": "Static site plus the /admin dashboard functions (Netlify Blobs).",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13",
+    "@netlify/functions": "^7.0.0"
+  }
+}

@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..600;1,400..500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=5">
+<script src="assets/js/theme-boot.js"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -94,33 +95,33 @@
 
 <main id="main">
 
-  <section class="intro" aria-labelledby="intro-title">
+  <section class="intro" aria-labelledby="intro-title" data-section="index/s1">
     <div class="container intro-grid">
       <div class="intro-copy">
         <span class="eyebrow"><span class="star" aria-hidden="true">★★★★★</span> 5.0 on Google · Suwanee, Georgia</span>
-        <h1 class="display" id="intro-title">Beautiful bathrooms &amp; kitchens.<br><em>Built to last.</em></h1>
-        <p class="intro-sub">Bathroom and kitchen remodels, custom showers and tile work in Suwanee and North Atlanta.</p>
+        <h1 class="display" id="intro-title" data-edit="index/1">Beautiful bathrooms &amp; kitchens.<br><em>Built to last.</em></h1>
+        <p class="intro-sub" data-edit="index/2">Bathroom and kitchen remodels, custom showers and tile work in Suwanee and North Atlanta.</p>
 
         <div class="intro-promises">
           <div class="intro-promise">
             <span class="num" aria-hidden="true">01</span>
             <div>
-              <h2>One expert, start to finish</h2>
-              <p>The same expert stays with you from the first visit to the final clean.</p>
+              <h2 data-edit="index/3">One expert, start to finish</h2>
+              <p data-edit="index/4">The same expert stays with you from the first visit to the final clean.</p>
             </div>
           </div>
           <div class="intro-promise">
             <span class="num" aria-hidden="true">02</span>
             <div>
-              <h2>A written scope up front</h2>
-              <p>Materials, timeline and price are agreed before work begins.</p>
+              <h2 data-edit="index/5">A written scope up front</h2>
+              <p data-edit="index/6">Materials, timeline and price are agreed before work begins.</p>
             </div>
           </div>
           <div class="intro-promise">
             <span class="num" aria-hidden="true">03</span>
             <div>
-              <h2>Clean, careful work</h2>
-              <p>Floors protected, dust contained, and the room tidy each day.</p>
+              <h2 data-edit="index/7">Clean, careful work</h2>
+              <p data-edit="index/8">Floors protected, dust contained, and the room tidy each day.</p>
             </div>
           </div>
         </div>
@@ -133,11 +134,11 @@
 
       <div class="intro-media">
         <div class="intro-ba-head">
-          <h2>Before &amp; After</h2>
-          <p>Drag the handle to compare.</p>
+          <h2 data-edit="index/9">Before &amp; After</h2>
+          <p data-edit="index/10">Drag the handle to compare.</p>
         </div>
         <div class="ba-wrap">
-          <div class="ba" data-ba>
+          <div class="ba" data-ba data-home-ba>
             <img class="ba-after" src="images/before-after/after.webp" alt="The bathroom after renovation, with a freestanding tub, marble-look shower and grey double vanity" width="306" height="435">
             <img class="ba-before" src="images/before-after/before.webp" alt="The same bathroom before renovation, with a beige tub surround, oak vanity and dated shower" width="306" height="435">
             <span class="ba-tag before">Before</span>
@@ -149,57 +150,54 @@
             </div>
             <input class="ba-range" type="range" min="0" max="100" value="52" step="1" aria-label="Compare the bathroom before and after renovation">
           </div>
-          <div class="ba-caption">
-            <span>Representative image.<br>Final project photos are pending.</span>
-          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section services-home" aria-labelledby="services-title">
+  <section class="section services-home" aria-labelledby="services-title" data-section="index/s2">
     <div class="container">
       <div class="section-head reveal">
         <div>
           <span class="label">What we do</span>
-          <h2 class="section-title" id="services-title">Our services</h2>
+          <h2 class="section-title" id="services-title" data-edit="index/11">Our services</h2>
         </div>
-        <p>From a single shower to a full room, the work is planned and finished with care.</p>
+        <p data-edit="index/12">From a single shower to a full room, the work is planned and finished with care.</p>
       </div>
 
       <div class="services-grid">
         <article class="service-card reveal">
-          <div class="card-media"><img src="images/home/service-showers.webp" alt="Custom shower with large-format white tile and a penny mosaic niche" width="1200" height="1600" loading="lazy"></div>
+          <div class="card-media"><img src="images/home/service-showers.webp" alt="Custom shower with large-format white tile and a penny mosaic niche" width="1200" height="1600" loading="lazy" data-img="index/i1"></div>
           <div class="card-body">
-            <h3>Custom Showers</h3>
-            <p>Comfortable showers designed around your space, with proper waterproofing, clean tile work and glass that fits.</p>
+            <h3 data-edit="index/13">Custom Showers</h3>
+            <p data-edit="index/14">Comfortable showers designed around your space, with proper waterproofing, clean tile work and glass that fits.</p>
             <a class="more" href="services.html#showers">Explore showers <span aria-hidden="true">→</span></a>
           </div>
         </article>
 
         <article class="service-card reveal">
-          <div class="card-media"><img src="images/home/service-bathrooms.webp" alt="Marble-look tile shower and tub surround with a recessed niche" width="1200" height="1600" loading="lazy"></div>
+          <div class="card-media"><img src="images/home/service-bathrooms.webp" alt="Marble-look tile shower and tub surround with a recessed niche" width="1200" height="1600" loading="lazy" data-img="index/i2"></div>
           <div class="card-body">
-            <h3>Bathroom Remodels</h3>
-            <p>Update your bathroom with a fresh layout, practical features and careful workmanship.</p>
+            <h3 data-edit="index/15">Bathroom Remodels</h3>
+            <p data-edit="index/16">Update your bathroom with a fresh layout, practical features and careful workmanship.</p>
             <a class="more" href="services.html#bathrooms">Explore bathrooms <span aria-hidden="true">→</span></a>
           </div>
         </article>
 
         <article class="service-card reveal">
-          <div class="card-media"><img src="images/home/service-kitchens.webp" alt="White kitchen with a green island, white subway tile backsplash and quartz countertops" width="1600" height="1200" loading="lazy"></div>
+          <div class="card-media"><img src="images/home/service-kitchens.webp" alt="White kitchen with a green island, white subway tile backsplash and quartz countertops" width="1600" height="1200" loading="lazy" data-img="index/i3"></div>
           <div class="card-body">
-            <h3>Kitchen Remodels</h3>
-            <p>Backsplashes, tile floors and kitchen updates planned around the way you cook and live.</p>
+            <h3 data-edit="index/17">Kitchen Remodels</h3>
+            <p data-edit="index/18">Backsplashes, tile floors and kitchen updates planned around the way you cook and live.</p>
             <a class="more" href="kitchens.html">Explore kitchens <span aria-hidden="true">→</span></a>
           </div>
         </article>
 
         <article class="service-card reveal">
-          <div class="card-media"><img src="images/home/service-tile.webp" alt="Kitchen with dark cabinets and a grey patterned tile floor" width="1200" height="1600" loading="lazy"></div>
+          <div class="card-media"><img src="images/home/service-tile.webp" alt="Kitchen with dark cabinets and a grey patterned tile floor" width="1200" height="1600" loading="lazy" data-img="index/i4"></div>
           <div class="card-body">
-            <h3>Tile &amp; Feature Walls</h3>
-            <p>Careful tile work for kitchen backsplashes, fireplace surrounds and feature walls.</p>
+            <h3 data-edit="index/19">Tile &amp; Feature Walls</h3>
+            <p data-edit="index/20">Careful tile work for kitchen backsplashes, fireplace surrounds and feature walls.</p>
             <a class="more" href="behind-the-tile.html#tile-work">Explore tile work <span aria-hidden="true">→</span></a>
           </div>
         </article>
@@ -207,48 +205,48 @@
     </div>
   </section>
 
-  <section class="section section-alt process-home" aria-labelledby="process-title">
+  <section class="section section-alt process-home" aria-labelledby="process-title" data-section="index/s3">
     <div class="container">
       <div class="section-head reveal">
         <div>
           <span class="label">How we work</span>
-          <h2 class="section-title" id="process-title">Four steps, no guesswork.</h2>
+          <h2 class="section-title" id="process-title" data-edit="index/21">Four steps, no guesswork.</h2>
         </div>
-        <p>A simple process, from the first visit to the final walkthrough.</p>
+        <p data-edit="index/22">A simple process, from the first visit to the final walkthrough.</p>
       </div>
 
       <div class="steps">
         <div class="step reveal">
           <span class="n" aria-hidden="true">01</span>
-          <h3>Walkthrough</h3>
-          <p>A free on-site visit. We measure the room and talk through how you want it to work.</p>
+          <h3 data-edit="index/23">Walkthrough</h3>
+          <p data-edit="index/24">A free on-site visit. We measure the room and talk through how you want it to work.</p>
         </div>
         <div class="step reveal">
           <span class="n" aria-hidden="true">02</span>
-          <h3>Written estimate</h3>
-          <p>You get a clear scope, materials, timeline and price before work starts.</p>
+          <h3 data-edit="index/25">Written estimate</h3>
+          <p data-edit="index/26">You get a clear scope, materials, timeline and price before work starts.</p>
         </div>
         <div class="step reveal">
           <span class="n" aria-hidden="true">03</span>
-          <h3>The build</h3>
-          <p>We protect your home, control dust and keep the site tidy at the end of each day.</p>
+          <h3 data-edit="index/27">The build</h3>
+          <p data-edit="index/28">We protect your home, control dust and keep the site tidy at the end of each day.</p>
         </div>
         <div class="step reveal">
           <span class="n" aria-hidden="true">04</span>
-          <h3>Final walkthrough</h3>
-          <p>We check the finished room together, complete the list and leave care notes.</p>
+          <h3 data-edit="index/29">Final walkthrough</h3>
+          <p data-edit="index/30">We check the finished room together, complete the list and leave care notes.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="cta-band" aria-labelledby="cta-title">
+  <section class="cta-band" aria-labelledby="cta-title" data-section="index/s4">
     <div class="container">
       <div class="cta reveal">
         <div>
           <span class="label">Free estimates</span>
-          <h2 id="cta-title">Ready to renovate?</h2>
-          <p class="cta-sub">Tell us about your project.</p>
+          <h2 id="cta-title" data-edit="index/31">Ready to renovate?</h2>
+          <p class="cta-sub" data-edit="index/32">Tell us about your project.</p>
         </div>
         <div class="cta-actions">
           <a class="btn btn-light" href="contact.html">Request a Free Estimate <span class="ico" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 9 9 3M4 3h5v5"/></svg></span></a>
@@ -261,12 +259,12 @@
     </div>
   </section>
 
-  <section class="section reviews-home" id="reviews" aria-labelledby="reviews-title">
+  <section class="section reviews-home" id="reviews" aria-labelledby="reviews-title" data-section="index/s5">
     <div class="container">
       <div class="section-head reveal">
         <div>
           <span class="label">What customers say</span>
-          <h2 class="section-title" id="reviews-title">What our customers say</h2>
+          <h2 class="section-title" id="reviews-title" data-edit="index/33">What our customers say</h2>
         </div>
         <a class="text-link" href="reviews.html">Read all reviews <span aria-hidden="true">→</span></a>
       </div>
@@ -282,17 +280,17 @@
       <div class="review-grid">
         <article class="review reveal">
           <span class="stars" aria-hidden="true">★★★★★</span>
-          <blockquote>“Nick did an amazing job with our shower remodel. Everything was done clean, on time, and very professionally. Highly recommend!”</blockquote>
+          <blockquote data-edit="index/34">“Nick did an amazing job with our shower remodel. Everything was done clean, on time, and very professionally. Highly recommend!”</blockquote>
           <footer><strong>Dima</strong>Google review</footer>
         </article>
         <article class="review reveal">
           <span class="stars" aria-hidden="true">★★★★★</span>
-          <blockquote>“He worked very professionally and carefully. Thanks to him, our fireplace looks very modern and has a chance for a second life. The space turned out beautiful and neat.”</blockquote>
+          <blockquote data-edit="index/35">“He worked very professionally and carefully. Thanks to him, our fireplace looks very modern and has a chance for a second life. The space turned out beautiful and neat.”</blockquote>
           <footer><strong>Oksana</strong>Google review</footer>
         </article>
         <article class="review reveal">
           <span class="stars" aria-hidden="true">★★★★★</span>
-          <blockquote>“From the start, Nick was incredible — he provided brilliant design ideas for the layout that I hadn't even considered.”</blockquote>
+          <blockquote data-edit="index/36">“From the start, Nick was incredible — he provided brilliant design ideas for the layout that I hadn't even considered.”</blockquote>
           <footer><strong>Google review</strong>Master bath renovation</footer>
         </article>
       </div>
@@ -364,6 +362,7 @@
   </div>
 </footer>
 
-<script src="assets/js/main.js?v=5"></script>
+<script src="assets/js/live.js?v=2"></script>
+<script src="assets/js/main.js?v=6"></script>
 </body>
 </html>

@@ -4,24 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Project Gallery — Bathrooms, Showers &amp; Tile | Shower &amp; Space Renovation</title>
-<meta name="description" content="Bathroom and kitchen photo gallery from Shower and Space Renovation in Suwanee, GA — representative images of custom showers, tile niches, glass enclosures and mosaic backsplashes.">
+<meta name="description" content="Bathroom and kitchen photo gallery from Shower and Space Renovation in Suwanee, GA — custom showers, tile niches, glass enclosures and mosaic backsplashes.">
 <meta name="theme-color" content="#F8F3EA">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..600;1,400..500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css?v=5">
+<script src="assets/js/theme-boot.js"></script>
 
 <link rel="canonical" href="https://ssrenovation.netlify.app/projects.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Shower &amp; Space Renovation">
 <meta property="og:title" content="Project Gallery — Bathrooms, Showers &amp; Tile | Shower &amp; Space Renovation">
-<meta property="og:description" content="Bathroom and kitchen photo gallery from Shower and Space Renovation in Suwanee, GA — representative images of custom showers, tile niches, glass enclosures and mosaic backsplashes.">
+<meta property="og:description" content="Bathroom and kitchen photo gallery from Shower and Space Renovation in Suwanee, GA — custom showers, tile niches, glass enclosures and mosaic backsplashes.">
 <meta property="og:url" content="https://ssrenovation.netlify.app/projects.html">
 <meta property="og:image" content="https://ssrenovation.netlify.app/images/share/projects.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Project Gallery — Bathrooms, Showers &amp; Tile | Shower &amp; Space Renovation">
-<meta name="twitter:description" content="Bathroom and kitchen photo gallery from Shower and Space Renovation in Suwanee, GA — representative images of custom showers, tile niches, glass enclosures and mosaic backsplashes.">
+<meta name="twitter:description" content="Bathroom and kitchen photo gallery from Shower and Space Renovation in Suwanee, GA — custom showers, tile niches, glass enclosures and mosaic backsplashes.">
 <meta name="twitter:image" content="https://ssrenovation.netlify.app/images/share/projects.webp">
 </head>
 <body>
@@ -68,15 +69,15 @@
 
 <main id="main">
 
-  <section class="page-head">
+  <section class="page-head" data-section="projects/s1">
     <div class="container">
       <span class="label">Projects</span>
-      <h1>Our <em>projects.</em></h1>
-      <p>Bathrooms and kitchens we have remodeled around Suwanee and North Atlanta. Click any project to see all of its photos.</p>
+      <h1 data-edit="projects/1">Our <em>projects.</em></h1>
+      <p data-edit="projects/2">Bathrooms and kitchens we have remodeled around Suwanee and North Atlanta. Click any project to see all of its photos.</p>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-section="projects/s2">
     <div class="container">
       <div class="filters reveal" role="group" aria-label="Filter projects">
         <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All projects</button>
@@ -91,16 +92,16 @@
       <div class="gallery" data-project-grid></div>
       <noscript><p class="gallery-note">Turn on JavaScript to browse the project gallery, or call (541) 220-8617 to ask about work near you.</p></noscript>
 
-      <p class="gallery-note">Some photos are representative images while final project photos are being added. <a class="text-link" href="behind-the-tile.html">See what goes into the work behind the tile <span aria-hidden="true">→</span></a></p>
+      <p class="gallery-note"><a class="text-link" href="behind-the-tile.html">See what goes into the work behind the tile <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
-  <section class="cta-band">
+  <section class="cta-band" data-section="projects/s3">
     <div class="container">
       <div class="cta reveal">
         <div>
           <span class="label">Your project next</span>
-          <h2>Have a room you would rather <em>hide</em>?</h2>
+          <h2 data-edit="projects/3">Have a room you would rather <em>hide</em>?</h2>
         </div>
         <div class="cta-actions">
           <a class="btn btn-light" href="contact.html">Request an estimate <span class="ico" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 9 9 3M4 3h5v5"/></svg></span></a>
@@ -195,8 +196,9 @@
   </figure>
 </div>
 
+<script src="assets/js/live.js?v=2"></script>
 <script src="assets/js/projects-data.js"></script>
-<script src="assets/js/projects.js?v=2"></script>
-<script src="assets/js/main.js?v=5"></script>
+<script src="assets/js/projects.js?v=3"></script>
+<script src="assets/js/main.js?v=6"></script>
 </body>
 </html>
