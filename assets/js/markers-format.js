@@ -1,6 +1,6 @@
 /* Reads and writes markers.txt, the plain-text file kept in each
    craftsmanship/<photo> folder. Shared by scripts/build-projects.js (Node)
-   and tools/marker-editor.html (browser) so both read the file the same way.
+   so every markers.txt is read the same way.
 
    markers.txt layout:
 
@@ -96,8 +96,8 @@
 
   function format(project) {
     var out = [
-      "# Behind the Tile craftsmanship photo. Edit with tools/marker-editor.html,",
-      "# or by hand: Position is left, top in percent of the photo (0-100).",
+      "# Behind the Tile photo. Normally edited in the site admin (/admin);",
+      "# this file is only the starting version. By hand: Position is left, top in percent of the photo (0-100).",
       "Title: " + (project.title || ""),
       "Photo: " + (project.image || ""),
       "Photo description: " + (project.alt || ""),

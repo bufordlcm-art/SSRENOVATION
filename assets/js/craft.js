@@ -7,12 +7,12 @@
                         built from the /craftsmanship folders)
            - SS_DATA.stages   project stages (photo or clearly labeled diagram)
 
-   To add or move a craftsmanship marker, use tools/marker-editor.html or edit
-   craftsmanship/<folder>/markers.txt, then run node scripts/build-projects.js.
-   No changes are needed here.
+   Markers are edited in the site admin (/admin > Behind the Tile); the live
+   version arrives through assets/js/live.js. The /craftsmanship folders are
+   the fallback. No changes are needed here.
    ========================================================================== */
 
-(function () {
+(window.SS_LIVE ? window.SS_LIVE.ready : function (fn) { fn(); })(function () {
   "use strict";
 
   var data = window.SS_DATA || {};
@@ -278,7 +278,7 @@
       }
       if (placeholder) placeholder.hidden = hasImage;
       if (badge) {
-        badge.textContent = hasImage ? (stage.placeholder ? "Illustrative image" : "Project photo") : "Illustrative stage";
+        badge.textContent = hasImage ? (stage.placeholder ? "Diagram" : "Project photo") : "Illustrative stage";
       }
     };
 
@@ -348,4 +348,4 @@
 
     show(0);
   })();
-})();
+});

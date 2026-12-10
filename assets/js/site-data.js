@@ -9,9 +9,9 @@
 
 window.SS_DATA = {
   /* Craftsmanship photos and markers now live in the /craftsmanship folders
-     (one folder per photo, with markers.txt). Edit them with
-     tools/marker-editor.html; scripts/build-projects.js turns them into
-     assets/js/craft-data.js. */
+     (one folder per photo, with markers.txt), turned into
+     assets/js/craft-data.js by scripts/build-projects.js. Once they are
+     edited in the site admin (/admin), the live version comes from there. */
 
   /* ----------------------------------------------------------------------
      CONSTRUCTION LAYERS — illustrative assembly, not a specification
@@ -26,11 +26,11 @@ window.SS_DATA = {
   ],
 
   /* ----------------------------------------------------------------------
-     PROJECT STAGES — use a project photo or a clearly labeled diagram; keep
-     placeholder:true for any image that is not a specific project photograph.
+     PROJECT STAGES — a project photo, or a diagram (placeholder:true marks
+     a diagram so the page labels it "Diagram").
      ---------------------------------------------------------------------- */
   stages: [
-    { id: "existing", label: "Existing room", image: "images/behind-the-tile/stage-1-existing.webp", note: "A representative before image. The actual room is documented at the walkthrough.", placeholder: true },
+    { id: "existing", label: "Existing room", image: "images/behind-the-tile/stage-1-existing.webp", note: "The room before work starts.", placeholder: false },
     { id: "demolition", label: "Demolition", image: "images/behind-the-tile/stage-2-demolition.svg", note: "Illustrative diagram: the existing finishes are removed and the framing and substrate are exposed.", placeholder: true },
     { id: "preparation", label: "Preparation", image: "images/behind-the-tile/stage-3-preparation.webp", note: "Preparation and layout before the finish work.", placeholder: false },
     { id: "waterproofing", label: "Waterproofing", image: "images/behind-the-tile/stage-4-waterproofing.svg", note: "Illustrative diagram: the waterproofing assembly is installed, including seams, corners, the niche and the pan.", placeholder: true },

@@ -1,8 +1,7 @@
 /* Builds the generated data files from the content folders:
      projects/<bathrooms|kitchens>/<project>/  → assets/js/projects-data.js
      craftsmanship/<photo>/                    → assets/js/craft-data.js
-   Shared by scripts/build-projects.js (Node, run by Netlify) and
-   tools/marker-editor.html (browser), so both produce identical files.
+   Used by scripts/build-projects.js (Node, run by Netlify).
 
    build(io) takes a small async file adapter:
      io.list(parts)     → [{ name, kind: "file" | "dir", size }]  ([] if missing)

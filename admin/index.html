@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Site admin · Shower &amp; Space Renovation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css?v=2">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <strong class="brand">Shower &amp; Space · Site admin</strong>
+    <nav class="tabs" id="tabs" hidden aria-label="Admin sections">
+      <button type="button" data-tab="edit" aria-pressed="true">Edit pages</button>
+      <button type="button" data-tab="library" aria-pressed="false">Photo library</button>
+      <button type="button" data-tab="projects" aria-pressed="false">Projects</button>
+      <button type="button" data-tab="craft" aria-pressed="false">Behind the Tile</button>
+      <button type="button" data-tab="design" aria-pressed="false">Colors &amp; fonts</button>
+      <button type="button" data-tab="text" aria-pressed="false">All text</button>
+      <button type="button" data-tab="backup" aria-pressed="false">Backup</button>
+    </nav>
+    <span class="bar-right">
+      <a href="/" target="_blank" rel="noopener">View site ↗</a>
+      <button type="button" class="link" id="logout" hidden>Log out</button>
+    </span>
+  </div>
+</header>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<main class="wrap">
+
+  <!-- Login -->
+  <section id="login-view" class="card narrow" hidden>
+    <h1>Log in</h1>
+    <p class="muted" id="login-note">Use the admin username and password saved in Netlify.</p>
+    <form id="login-form">
+      <label>Username <input id="login-user" autocomplete="username" required></label>
+      <label>Password <input id="login-pass" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">Log in</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="setup-view" class="card narrow" hidden>
+    <h1>Admin isn't set up yet</h1>
+    <p>In Netlify, open <strong>Site configuration → Environment variables</strong> and add:</p>
+    <ul>
+      <li><code>ADMIN_USERNAME</code>: the name you'll log in with</li>
+      <li><code>ADMIN_PASSWORD</code>: a long password (12+ characters)</li>
+    </ul>
+    <p>Mark both as secret, then deploy the site again and reload this page.</p>
+  </section>
+
+  <section id="offline-view" class="card narrow" hidden>
+    <h1>The admin can't reach the server</h1>
+    <p>This page only works on the live Netlify site (for example <code>https://ssrenovation.netlify.app/admin/</code>), because photos and text are saved on Netlify. Opening it from a folder on your computer won't work.</p>
+  </section>
+
+  <!-- Visual page editor -->
+  <section id="tab-edit" class="tab wide" hidden>
+    <div class="studio">
+      <aside class="card side lib-side">
+        <h2>Photos</h2>
+        <p class="muted small-text">Drag a photo onto a picture on the page to swap it, or onto any empty spot to add it.</p>
+        <select id="es-folder" aria-label="Folder"></select>
+        <div class="drop small" id="es-drop"><input type="file" id="es-files" accept="image/*" multiple><button type="button" class="link" id="es-pick">Upload photos</button> <span class="progress" id="es-progress"></span></div>
+        <div class="thumbs" id="es-thumbs"></div>
+      </aside>
+      <div class="stage">
+        <div class="stage-bar">
+          <label class="inline">Page <select id="e-page"></select></label>
+          <span class="seg" role="group" aria-label="Screen size">
+            <button type="button" data-view="desk" aria-pressed="true">Computer</button>
+            <button type="button" data-view="phone" aria-pressed="false">Phone</button>
+          </span>
+          <button class="btn secondary small" type="button" id="e-addtext">+ Text box</button>
+          <button class="btn secondary small" type="button" id="e-undo" title="Ctrl+Z">Undo</button>
+          <label class="inline small-text"><input type="checkbox" id="e-showhidden"> Show hidden items</label>
+          <span class="grow"></span>
+          <span class="dirty" id="edit-dirty" hidden>Unsaved changes</span>
+          <button class="btn small" type="button" id="e-save">Save page</button>
+        </div>
+        <p class="muted small-text stage-help">Click anything to select it. Double-click text to type. Use <strong>✥ Move</strong> and the corner handle to place and size things on computer screens; on phones everything stacks in order automatically.</p>
+        <div class="frame-wrap" id="e-frame-wrap"><iframe id="e-frame" title="Page being edited"></iframe></div>
+      </div>
+      <aside class="card side props" id="e-props">
+        <h2>Selected</h2>
+        <p class="muted" id="ep-none">Nothing selected. Click something on the page.</p>
+        <div id="ep-body" hidden></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Photo library -->
+  <section id="tab-library" class="tab" hidden>
+    <div class="cols">
+      <aside class="card list-card">
+        <div class="list-head">
+          <h2>Folders</h2>
+          <button class="btn small" type="button" id="lib-newfolder">+ Folder</button>
+        </div>
+        <ul class="tree" id="lib-tree"></ul>
+        <div class="notice small-notice" id="lib-import-box">
+          <p>Bring the photos already on the website pages into the library.</p>
+          <button class="btn small" type="button" id="lib-import">Import website photos</button>
+        </div>
+      </aside>
+      <div class="card">
+        <div class="list-head">
+          <h2 id="lib-title">All photos</h2>
+          <span>
+            <button class="btn secondary small" type="button" id="lib-renamefolder">Rename folder</button>
+            <button class="btn danger small" type="button" id="lib-delfolder">Delete folder</button>
+          </span>
+        </div>
+        <div class="drop" id="lib-drop"><input type="file" id="lib-files" accept="image/*" multiple><span>Drop photos here or <button type="button" class="link" id="lib-pick">choose photos</button> to add them to this folder</span><span class="progress" id="lib-progress"></span></div>
+        <div class="thumbs big" id="lib-grid"></div>
+        <div class="card inset" id="lib-item" hidden>
+          <div class="lib-item-row">
+            <img id="li-img" alt="">
+            <div class="grow">
+              <label>Name <input id="li-name" maxlength="120"></label>
+              <label>Description <span class="hint">(used as the photo's alt text)</span><input id="li-alt" maxlength="200"></label>
+              <label>Folder <select id="li-folder"></select></label>
+              <p class="muted small-text" id="li-used"></p>
+              <button class="btn danger small" type="button" id="li-delete">Delete photo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Design -->
+  <section id="tab-design" class="tab wide" hidden>
+    <div class="studio two">
+      <aside class="card side">
+        <h2>Colors &amp; fonts</h2>
+        <div id="d-colors"></div>
+        <label>Heading font <select id="d-heading"></select></label>
+        <label>Text font <select id="d-body"></select></label>
+        <label>Corner roundness <span class="hint" id="d-radius-v"></span><input type="range" id="d-radius" min="0" max="24" step="1"></label>
+        <div class="actions">
+          <button class="btn" type="button" id="d-save">Save design</button>
+          <button class="btn secondary" type="button" id="d-reset">Back to original</button>
+          <span class="dirty" id="design-dirty" hidden>Unsaved changes</span>
+        </div>
+      </aside>
+      <div class="stage">
+        <div class="stage-bar"><label class="inline">Preview <select id="d-page"></select></label></div>
+        <div class="frame-wrap"><iframe id="d-frame" title="Design preview"></iframe></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Photo picker (used by Projects and Behind the Tile) -->
+  <dialog id="picker" class="picker">
+    <div class="list-head">
+      <h2>Choose from the photo library</h2>
+      <button type="button" class="btn secondary small" id="pk-close">Close</button>
+    </div>
+    <select id="pk-folder" aria-label="Folder"></select>
+    <div class="thumbs big" id="pk-grid"></div>
+    <div class="actions"><button type="button" class="btn" id="pk-ok" disabled>Use selected</button><span class="muted" id="pk-count"></span></div>
+  </dialog>
+
+  <!-- Projects -->
+  <section id="tab-projects" class="tab" hidden>
+    <div class="notice" id="import-box" hidden>
+      <p><strong>The website still shows the photos from the website folder.</strong> Import them once to start managing everything here. Nothing changes on the site until the import finishes.</p>
+      <button class="btn" type="button" id="import-static">Import the current projects</button>
+    </div>
+    <div class="cols">
+      <aside class="card list-card">
+        <div class="list-head">
+          <h2>Projects</h2>
+          <button class="btn small" type="button" id="new-project">+ New project</button>
+        </div>
+        <p class="muted small-text">The order here is the order on the website.</p>
+        <ol class="plist" id="plist"></ol>
+      </aside>
+      <div class="card editor" id="pedit">
+        <p class="muted" id="pedit-empty">Choose a project on the left, or add a new one.</p>
+        <div id="pedit-form" hidden>
+          <div class="row2">
+            <label>Title <input id="p-title" maxlength="120"></label>
+            <label>Category
+              <select id="p-category">
+                <option value="bathrooms">Bathrooms</option>
+                <option value="kitchens">Kitchens</option>
+                <option value="other">Other renovations</option>
+              </select>
+            </label>
+          </div>
+          <div class="row2">
+            <label>Location <span class="hint">(optional, e.g. Suwanee, GA)</span><input id="p-location" maxlength="80"></label>
+            <label>Short label <span class="hint">(optional, e.g. Before &amp; after)</span><input id="p-label" maxlength="60"></label>
+          </div>
+          <label>Description <span class="hint">(optional; leave a blank line between paragraphs)</span><textarea id="p-description" rows="5" maxlength="4000"></textarea></label>
+
+          <fieldset class="status">
+            <legend>Visibility</legend>
+            <label class="inline"><input type="radio" name="p-status" value="draft"> Draft: only you can see it (use Preview)</label>
+            <label class="inline"><input type="radio" name="p-status" value="published"> Published: on the website</label>
+          </fieldset>
+
+          <h3>Photos</h3>
+          <p class="muted small-text">The first photo is the cover. Photos are shrunk automatically before upload. Mark one photo <em>Before</em> and one <em>After</em> to show a drag slider on the project page.</p>
+          <div class="drop" id="drop">
+            <input type="file" id="p-files" accept="image/*" multiple>
+            <span>Drop photos here or <button type="button" class="link" id="p-pick">choose photos</button></span>
+            <span class="progress" id="p-progress"></span>
+          </div>
+          <p><button type="button" class="btn secondary small" id="p-fromlib">Add from photo library</button></p>
+          <ol class="photos" id="photos"></ol>
+
+          <label class="inline home-ba"><input type="checkbox" id="p-onhome"> Use this project's before &amp; after on the homepage</label>
+          <p class="muted small-text" id="p-onhome-note"></p>
+
+          <div class="actions">
+            <button class="btn" type="button" id="save-projects">Save changes</button>
+            <button class="btn secondary" type="button" id="preview-project">Preview</button>
+            <button class="btn danger" type="button" id="delete-project">Delete project</button>
+            <span class="dirty" id="projects-dirty" hidden>Unsaved changes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Page text -->
+  <section id="tab-text" class="tab" hidden>
+    <div class="card">
+      <div class="list-head">
+        <h2>Page text</h2>
+        <label class="inline">Page
+          <select id="t-page">
+            <option value="index">Home</option>
+            <option value="services">Bathrooms</option>
+            <option value="kitchens">Kitchens</option>
+            <option value="projects">Projects</option>
+            <option value="behind-the-tile">Behind the Tile</option>
+            <option value="about">About</option>
+            <option value="reviews">Reviews</option>
+            <option value="contact">Contact</option>
+            <option value="project">Single project page</option>
+          </select>
+        </label>
+      </div>
+      <p class="muted small-text">Change any text and click Save. Put a word between stars for italics, like <code>Built to *last*.</code> Changed boxes are marked; “Undo change” puts the original text back. The phone number, menus and footer aren't edited here.</p>
+      <div id="t-fields" class="tfields"></div>
+      <div class="actions sticky">
+        <button class="btn" type="button" id="save-text">Save text</button>
+        <a class="btn secondary" id="t-view" href="/" target="_blank" rel="noopener">View this page ↗</a>
+        <span class="dirty" id="text-dirty" hidden>Unsaved changes</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Behind the Tile markers -->
+  <section id="tab-craft" class="tab" hidden>
+    <div class="cols">
+      <aside class="card list-card">
+        <div class="list-head">
+          <h2>Photos</h2>
+          <button class="btn small" type="button" id="c-new">+ New photo</button>
+          <input type="file" id="c-new-file" accept="image/*" hidden>
+        </div>
+        <p class="muted small-text">The “details, up close” photos on the Behind the Tile page.</p>
+        <ol class="plist" id="clist"></ol>
+      </aside>
+      <div class="card editor">
+        <p class="muted" id="c-empty">Choose a photo on the left.</p>
+        <div id="c-form" hidden>
+          <div class="row2">
+            <label>Title <input id="c-title" maxlength="120"></label>
+            <label>Photo description <span class="hint">(for screen readers)</span><input id="c-alt" maxlength="200"></label>
+          </div>
+          <div class="row2">
+            <label>Service name <input id="c-service" maxlength="80"></label>
+            <label>Service link <select id="c-serviceHref"></select></label>
+          </div>
+          <p class="muted small-text"><strong>Click the photo to add a marker.</strong> Drag a marker to move it. A marker needs a title and text to show on the site.</p>
+          <div class="cphoto" id="c-photo"><img id="c-img" alt=""><div id="c-markers"></div></div>
+          <div class="actions">
+            <button class="btn secondary small" type="button" id="c-replace">Upload a new photo</button>
+            <button class="btn secondary small" type="button" id="c-fromlib">Choose from library</button>
+            <input type="file" id="c-replace-file" accept="image/*" hidden>
+          </div>
+          <div class="card inset" id="m-form" hidden>
+            <h3 id="m-heading">Marker</h3>
+            <div class="row2">
+              <label>Title <input id="m-title" maxlength="120"></label>
+              <label>Tag <span class="hint">(short, e.g. Waterproofing)</span><input id="m-detail" maxlength="60"></label>
+            </div>
+            <label>Text <textarea id="m-body" rows="3" maxlength="1500"></textarea></label>
+            <label>Link <select id="m-link"></select></label>
+            <div class="actions">
+              <button class="btn secondary small" type="button" id="m-up">Move earlier</button>
+              <button class="btn secondary small" type="button" id="m-down">Move later</button>
+              <button class="btn danger small" type="button" id="m-del">Delete marker</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn" type="button" id="save-craft">Save Behind the Tile</button>
+            <button class="btn danger" type="button" id="c-delete">Remove this photo</button>
+            <span class="dirty" id="craft-dirty" hidden>Unsaved changes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Backup -->
+  <section id="tab-backup" class="tab" hidden>
+    <div class="card narrow">
+      <h2>Backup</h2>
+      <p>Download everything managed here (projects, the photo library, page text, page layout, colors and fonts, and markers) as one .zip file. Keep a copy somewhere safe, for example after each batch of new photos.</p>
+      <button class="btn" type="button" id="b-download">Download backup</button>
+      <p class="progress" id="b-progress"></p>
+      <hr>
+      <h3>Restore</h3>
+      <p>Put a backup back exactly as it was. This replaces everything managed here with the backup.</p>
+      <input type="file" id="b-file" accept=".zip,application/zip">
+      <hr>
+      <h3>Tidy up</h3>
+      <p>Photos deleted from the library are kept on the server until you tidy up, so a mistake can be undone. This permanently deletes stored photos that are not in the library and not used anywhere.</p>
+      <button class="btn secondary" type="button" id="b-cleanup">Delete unused photos</button>
+    </div>
+  </section>
+</main>
+
+<script src="/assets/js/craft-data.js"></script>
+<script src="/admin/site-config.js?v=1"></script>
+<script src="/admin/admin.js?v=2"></script>
+<script src="/admin/studio.js?v=1"></script>
+</body>
+</html>

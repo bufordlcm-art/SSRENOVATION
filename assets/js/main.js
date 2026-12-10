@@ -1,5 +1,5 @@
 /* Shower & Space Renovation — site interactions */
-(function () {
+(window.SS_LIVE ? window.SS_LIVE.ready : function (fn) { fn(); })(function () {
   "use strict";
 
   var body = document.body;
@@ -347,4 +347,4 @@
   document.querySelectorAll("[data-year]").forEach(function (el) {
     el.textContent = new Date().getFullYear();
   });
-})();
+});

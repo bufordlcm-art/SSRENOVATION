@@ -1,5 +1,5 @@
-# Behind the Tile craftsmanship photo. Edit with tools/marker-editor.html,
-# or by hand: Position is left, top in percent of the photo (0-100).
+# Behind the Tile photo. Normally edited in the site admin (/admin);
+# this file is only the starting version. By hand: Position is left, top in percent of the photo (0-100).
 Title: Penny niche and large-format field
 Photo: niche-detail.webp
 Photo description: Close view of a double recessed shower niche in penny mosaic surrounded by large-format white tile

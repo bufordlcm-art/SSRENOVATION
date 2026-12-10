@@ -1,5 +1,5 @@
-# Behind the Tile craftsmanship photo. Edit with tools/marker-editor.html,
-# or by hand: Position is left, top in percent of the photo (0-100).
+# Behind the Tile photo. Normally edited in the site admin (/admin);
+# this file is only the starting version. By hand: Position is left, top in percent of the photo (0-100).
 Title: Shower in progress
 Photo: custom-shower.webp
 Photo description: Shower under construction with large-format white tile, a penny niche and a tiled curb

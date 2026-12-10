@@ -36,7 +36,7 @@ window.SS_PROJECTS = [
     "categoryLabel": "Bathrooms",
     "title": "Double vanity master bath",
     "location": "",
-    "label": "Representative image",
+    "label": "",
     "description": "Dark wood cabinetry, marble top and vessel sinks.",
     "photos": [
       {
@@ -51,7 +51,7 @@ window.SS_PROJECTS = [
     "categoryLabel": "Bathrooms",
     "title": "Freestanding tub",
     "location": "",
-    "label": "Representative image",
+    "label": "",
     "description": "Marble-look porcelain floor and chrome floor-mounted filler.",
     "photos": [
       {
@@ -66,7 +66,7 @@ window.SS_PROJECTS = [
     "categoryLabel": "Bathrooms",
     "title": "Marble shower & tub surround",
     "location": "",
-    "label": "Representative image",
+    "label": "",
     "description": "Large-format tile with a recessed niche.",
     "photos": [
       {
@@ -81,7 +81,7 @@ window.SS_PROJECTS = [
     "categoryLabel": "Bathrooms",
     "title": "Floor tile installation",
     "location": "",
-    "label": "Representative image",
+    "label": "",
     "description": "Large-format beige tile over backer board.",
     "photos": [
       {
@@ -96,7 +96,7 @@ window.SS_PROJECTS = [
     "categoryLabel": "Bathrooms",
     "title": "Framed glass shower",
     "location": "",
-    "label": "Representative image",
+    "label": "",
     "description": "Framed glass enclosure with black hardware, a penny tile floor and textured white wall tile.",
     "photos": [
       {
@@ -164,7 +164,7 @@ window.SS_PROJECTS = [
     "categoryLabel": "Kitchens",
     "title": "White kitchen refresh",
     "location": "",
-    "label": "Representative image",
+    "label": "",
     "description": "Green island, subway tile and quartz counters.",
     "photos": [
       {
@@ -179,7 +179,7 @@ window.SS_PROJECTS = [
     "categoryLabel": "Kitchens",
     "title": "Patterned tile kitchen floor",
     "location": "",
-    "label": "Representative image",
+    "label": "",
     "description": "Cement board down and tile going in.",
     "photos": [
       {
@@ -194,7 +194,7 @@ window.SS_PROJECTS = [
     "categoryLabel": "Kitchens",
     "title": "Marble mosaic backsplash",
     "location": "",
-    "label": "Representative image",
+    "label": "",
     "description": "White cabinetry and new countertop.",
     "photos": [
       {
@@ -209,7 +209,7 @@ window.SS_PROJECTS = [
     "categoryLabel": "Kitchens",
     "title": "Mosaic & outlet detail",
     "location": "",
-    "label": "Representative image",
+    "label": "",
     "description": "Pattern-matched tile around new outlets.",
     "photos": [
       {

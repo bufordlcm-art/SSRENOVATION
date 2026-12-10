@@ -1,5 +1,5 @@
-# Behind the Tile craftsmanship photo. Edit with tools/marker-editor.html,
-# or by hand: Position is left, top in percent of the photo (0-100).
+# Behind the Tile photo. Normally edited in the site admin (/admin);
+# this file is only the starting version. By hand: Position is left, top in percent of the photo (0-100).
 Title: White kitchen with green island
 Photo: white-kitchen.webp
 Photo description: White kitchen with a green island, white subway backsplash and quartz countertops

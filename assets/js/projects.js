@@ -2,7 +2,7 @@
    (project.html) from window.SS_PROJECTS, which scripts/build-projects.js
    generates from the /projects folders. Loaded before main.js so the
    existing filters and lightbox pick up the rendered photos. */
-(function () {
+(window.SS_LIVE ? window.SS_LIVE.ready : function (fn) { fn(); })(function () {
   var data = window.SS_PROJECTS || [];
   var esc = function (s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -27,6 +27,18 @@
     /* data-category="kitchens" (Kitchens page) shows only that category. */
     var only = grid.getAttribute("data-category");
     if (only) data = data.filter(function (p) { return p.category === only; });
+    /* Projects filed under "Other renovations" get their own filter button. */
+    var filterGroup = document.querySelector(".filters");
+    if (!only && filterGroup && data.some(function (p) { return p.category === "other"; }) && !filterGroup.querySelector('[data-filter="other"]')) {
+      var otherBtn = document.createElement("button");
+      otherBtn.className = "filter";
+      otherBtn.type = "button";
+      otherBtn.setAttribute("data-filter", "other");
+      otherBtn.setAttribute("aria-pressed", "false");
+      otherBtn.textContent = "Other";
+      var countSpan = filterGroup.querySelector("[data-filter-count]");
+      filterGroup.insertBefore(otherBtn, countSpan);
+    }
     if (!data.length) {
       grid.outerHTML = '<p class="gallery-note">Project photos are coming soon.</p>';
     } else {
@@ -50,7 +62,7 @@
             (count > 1 ? '<span class="project-count" aria-hidden="true">' + count + " photos</span>" : "") +
             '<span class="sr-only">View project: </span>' +
             "</a>" +
-            "<figcaption><span><strong>" + esc(p.title) + "</strong>" + esc(sub) +
+            "<figcaption><span><strong>" + esc(p.title) + (p.draft ? ' <em class="draft-tag">(draft)</em>' : "") + "</strong>" + esc(sub) +
             '<a class="project-more" href="' + link(p) + '" tabindex="-1" aria-hidden="true">See all photos <span>→</span></a>' +
             "</span><span>" + esc(p.categoryLabel) + "</span></figcaption>" +
             "</figure>"
@@ -128,6 +140,25 @@
     bits.push("<span>" + project.photos.length + (project.photos.length === 1 ? " photo" : " photos") + "</span>");
     metaEl.innerHTML = bits.join('<span class="dot" aria-hidden="true"></span>');
     descEl.innerHTML = paragraphs(project.description);
+    if (project.draft) {
+      titleEl.insertAdjacentHTML("beforeend", ' <em class="draft-tag">(draft, not public yet)</em>');
+    }
+
+    /* Before & after pair chosen in the dashboard: a drag slider above the photos. */
+    if (project.beforeAfter && photosEl) {
+      var baBox = document.createElement("div");
+      baBox.className = "project-ba reveal";
+      baBox.innerHTML =
+        '<div class="ba" data-ba>' +
+        '<img class="ba-after" src="' + esc(project.beforeAfter.after) + '" alt="' + esc(project.title) + ' after">' +
+        '<img class="ba-before" src="' + esc(project.beforeAfter.before) + '" alt="' + esc(project.title) + ' before">' +
+        '<span class="ba-tag before">Before</span><span class="ba-tag after">After</span>' +
+        '<div class="ba-handle" aria-hidden="true"><span class="ba-knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9.5 7 4.5 12l5 5M14.5 7l5 5-5 5"/></svg></span></div>' +
+        '<input class="ba-range" type="range" min="0" max="100" value="50" step="1" aria-label="Compare ' + esc(project.title) + ' before and after">' +
+        "</div>" +
+        '<p class="project-ba-note">Drag the handle to compare before and after.</p>';
+      photosEl.parentNode.insertBefore(baBox, photosEl);
+    }
 
     photosEl.innerHTML = project.photos
       .map(function (ph, n) {
@@ -197,4 +228,4 @@
       }, 1200 + (n % 4) * 900);
     });
   }
-})();
+});
