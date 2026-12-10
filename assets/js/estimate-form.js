@@ -120,6 +120,8 @@
     input.addEventListener("change", validatePhotos);
   });
 
+  var fallbackUsed = false;
+
   var isLocalPreview = function () {
     var host = window.location.hostname;
     return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
@@ -164,6 +166,11 @@
     var data = new FormData(form);
     data.set("form-name", "estimate");
     data.set("services_summary", picked.join("; "));
+    /* Leave out photo fields the visitor left empty, so the request only
+       carries real files. */
+    photoInputs.forEach(function (input) {
+      if (!input.files || !input.files.length) data.delete(input.name);
+    });
 
     var originalButton = submitButton ? submitButton.innerHTML : "";
     submitting = true;
@@ -174,7 +181,8 @@
     }
     form.setAttribute("aria-busy", "true");
 
-    fetch("/", {
+    /* Post to this page's own address; Netlify accepts form posts on any path. */
+    fetch(window.location.pathname || "/", {
       method: "POST",
       body: data,
     })
@@ -183,6 +191,9 @@
         var netlifySignal = server.indexOf("netlify") > -1 || response.headers.has("x-nf-request-id");
         /* Fail closed: a plain static host can answer POST / with a 200. */
         if (!response.ok || !netlifySignal) {
+          /* For the site owner: 404 here usually means Netlify form detection
+             is off for this site (Site configuration > Forms). */
+          if (window.console) console.warn("Estimate form: server answered " + response.status + (netlifySignal ? "" : " (not Netlify)"));
           throw new Error("Form endpoint did not accept the submission");
         }
         return response;
@@ -203,7 +214,19 @@
         }
         setStatus("");
       })
-      .catch(function () {
+      .catch(function (err) {
+        if (window.console) console.warn("Estimate form: background send failed (" + (err && err.message) + "). Sending the normal way instead.");
+        /* Plan B: send the form the ordinary browser way. Netlify then shows its
+           own "Thank you" page with a link back to the site. */
+        if (!fallbackUsed) {
+          fallbackUsed = true;
+          try {
+            HTMLFormElement.prototype.submit.call(form);
+            return;
+          } catch (e) {
+            /* fall through to the message below */
+          }
+        }
         setStatus(
           "We could not send the form just now. Please try again, or call or text (541) 220-8617.",
           true
