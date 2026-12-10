@@ -154,6 +154,7 @@
       S.images = (d.images && d.images.images) || {};
       S.theme = d.theme ? d.theme.theme : null;
       S.layout = d.layout || { pages: {} };
+      S.pages = (d.pages && d.pages.pages) || [];
       if (window.SS_STUDIO) window.SS_STUDIO.loaded();
       $("import-box").hidden = S.projectsFromServer;
       renderProjectList();
@@ -692,7 +693,7 @@
     btn.disabled = true; prog.textContent = "Collecting…";
     Promise.all([api("GET", "/admin/data"), api("GET", "/admin/media-list")]).then(function (r) {
       var data = r[0], ids = r[1].ids, files = [], done = 0;
-      var meta = { made: new Date().toISOString(), site: location.host, projects: data.projects, text: data.text, craft: data.craft, library: data.library, images: data.images, theme: data.theme, layout: data.layout };
+      var meta = { made: new Date().toISOString(), site: location.host, projects: data.projects, text: data.text, craft: data.craft, library: data.library, images: data.images, theme: data.theme, layout: data.layout, pages: data.pages };
       files.push({ name: "backup.json", data: new TextEncoder().encode(JSON.stringify(meta, null, 2)) });
       return ids.reduce(function (chain, id) {
         return chain.then(function () {
@@ -738,6 +739,7 @@
         if (meta.images) jobs.push(api("PUT", "/admin/images", { images: meta.images.images || {} }));
         if (meta.theme) jobs.push(api("PUT", "/admin/theme", { theme: meta.theme.theme || {} }));
         if (meta.layout) jobs.push(api("PUT", "/admin/layout", { pages: meta.layout.pages || {} }));
+        if (meta.pages) jobs.push(api("PUT", "/admin/pages", { pages: meta.pages.pages || [] }));
         return Promise.all(jobs);
       });
     }).then(function () {
@@ -758,6 +760,7 @@
   window.SS_ADMIN_CORE = {
     api: api, h: h, toast: toast, uploadFile: uploadFile, mediaSrc: mediaSrc, S: S, $: $,
     fillLinks: fillLinks, fromHTML: fromHTML, newId: newId, showTab: showTab,
+    selectProjectById: function (id) { var i = S.projects.findIndex(function (p) { return p.id === id; }); if (i >= 0) selectProject(i); },
     setTextOverride: function (key, value) { if (value) S.text[key] = value; else delete S.text[key]; },
     addLibraryToProject: function (ids) {
       var p = cur(); if (!p) return;

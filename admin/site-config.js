@@ -14,9 +14,12 @@ window.SS_SITE = {
     ["reviews", "Reviews"],
     ["contact", "Contact"],
     ["project", "Single project page"],
+    ["privacy", "Privacy"],
   ],
   links: [
     ["", "(none)"],
+    ["index.html", "Home page"],
+    ["services.html", "Bathrooms page (top)"],
     ["services.html#bathrooms", "Bathrooms page — remodels"],
     ["services.html#showers", "Bathrooms page — showers"],
     ["services.html#vanities", "Bathrooms page — vanities"],
@@ -27,6 +30,8 @@ window.SS_SITE = {
     ["behind-the-tile.html#tile-work", "Behind the Tile — tile in any room"],
     ["about.html", "About page"],
     ["contact.html", "Contact / free estimate"],
+    ["reviews.html", "Reviews page"],
+    ["privacy.html", "Privacy page"],
   ],
   categories: { bathrooms: "Bathrooms", kitchens: "Kitchens", other: "Other" },
   /* The site's own colors (assets/css/styles.css :root), shown as "original". */

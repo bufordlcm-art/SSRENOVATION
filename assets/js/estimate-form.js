@@ -156,7 +156,7 @@
        like a successful Netlify submission. Never show a false success. */
     if (isLocalPreview()) {
       setStatus(
-        "This local preview is not connected to Netlify, so the request was not sent. On the live site it is delivered to the company. You can still call or text (541) 220-8617.",
+        (window.SS_LIVE && SS_LIVE.phoneText || String)("This local preview is not connected to Netlify, so the request was not sent. On the live site it is delivered to the company. You can still call or text (541) 220-8617."),
         true
       );
       if (statusEl) statusEl.focus();
@@ -165,6 +165,12 @@
 
     var data = new FormData(form);
     data.set("form-name", "estimate");
+    /* Questions added in the dashboard travel together in one field. */
+    var extra = Array.prototype.map.call(form.querySelectorAll("[data-q]"), function (q) {
+      var v = q.type === "checkbox" ? (q.checked ? "Yes" : "") : String(q.value || "").trim();
+      return v ? q.getAttribute("data-q-label") + ": " + v : "";
+    }).filter(Boolean).join("\n");
+    data.set("extra_answers", extra);
     data.set("services_summary", picked.join("; "));
     /* Leave out photo fields the visitor left empty, so the request only
        carries real files. */
@@ -228,7 +234,7 @@
           }
         }
         setStatus(
-          "We could not send the form just now. Please try again, or call or text (541) 220-8617.",
+          (window.SS_LIVE && SS_LIVE.phoneText || String)("We could not send the form just now. Please try again, or call or text (541) 220-8617."),
           true
         );
         if (statusEl) statusEl.focus();

@@ -141,3 +141,19 @@ dialog.picker .thumbs { max-height: 58vh; overflow: auto; }
 .row-inline { display: flex; gap: 18px; }
 .props label { font-size: 15px; margin: 10px 0; }
 .props input[type=range] { width: 100%; accent-color: var(--olive); }
+
+/* Look + link controls, Pages tab */
+.props .look { border-top: 1px solid var(--sand); margin-top: 14px; padding-top: 6px; }
+.props .look h3 { font-size: 15px; margin: 8px 0 2px; text-transform: uppercase; letter-spacing: .06em; color: #6b5847; }
+.props .row-inline { gap: 10px; flex-wrap: wrap; }
+.props .row-inline label { flex: 1; min-width: 110px; }
+.shared-note { background: #f3ead9; border-radius: 6px; padding: 8px 10px; }
+.pg-add { align-items: flex-end; flex-wrap: wrap; }
+.pg-add label { flex: 1; min-width: 220px; }
+.pg-card { margin-top: 16px; }
+.pg-card .row-inline { flex-wrap: wrap; align-items: center; margin: 8px 0; }
+.pg-card .row-inline > label { flex: 1; min-width: 220px; }
+.pg-card .row-inline > label.inline { flex: 0 0 auto; min-width: 0; }
+.pg-sections { padding-left: 22px; margin: 8px 0 12px; }
+.pg-sections li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--sand); }
+.pg-sections .grow { flex: 1; }

@@ -3700,3 +3700,8 @@ html {
   font-style: italic;
   color: var(--terracotta, #98543d);
 }
+
+/* ---------- Pages added in the dashboard ---------- */
+@media (min-width: 900px) {
+  .split-rev .split-media { order: -1; }
+}

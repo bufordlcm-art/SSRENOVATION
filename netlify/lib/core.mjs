@@ -249,12 +249,50 @@ function cleanTheme(input) {
   });
   const font = (f) => (FONTS.includes(f) ? f : "");
   const radius = Number.isFinite(Number(t.radius)) ? Math.max(0, Math.min(24, Math.round(Number(t.radius)))) : null;
-  return { theme: { colors, headingFont: font(t.headingFont), bodyFont: font(t.bodyFont), radius }, updated: new Date().toISOString() };
+  /* The business phone number, shown and dialled everywhere on the site. */
+  const ph = str(t.phone, 25);
+  const digits = ph.replace(/\D/g, "");
+  const phone = /^[0-9()+\-. ]{7,25}$/.test(ph) && digits.length >= 10 && digits.length <= 15 ? ph : "";
+  return { theme: { colors, headingFont: font(t.headingFont), bodyFont: font(t.bodyFont), radius, phone }, updated: new Date().toISOString() };
 }
 
 /* Free layout from the visual editor, per page:
    moves: existing text/photos moved, resized or hidden (computer screens only)
    added: new text boxes and photos placed anywhere in a section */
+const colorOk = (c) => typeof c === "string" && (/^#[0-9a-f]{6}$/i.test(c) || THEME_COLORS.includes(c));
+/* Look of one existing element on a page (text, photo or section). */
+function cleanElStyle(st) {
+  if (!st || typeof st !== "object") return null;
+  const n = Number(st.size);
+  const pad = (v) => { const x = Number(v); return Number.isFinite(x) && x >= 0 ? Math.min(240, Math.round(x)) : null; };
+  const out = {
+    color: colorOk(st.color) ? st.color : "",
+    bg: colorOk(st.bg) ? st.bg : "",
+    size: Number.isFinite(n) && n >= 10 ? Math.min(120, Math.round(n)) : 0,
+    align: ["left", "center", "right"].includes(st.align) ? st.align : "",
+    weight: ["bold", "normal"].includes(st.weight) ? st.weight : "",
+    italic: ["italic", "normal"].includes(st.italic) ? st.italic : "",
+    font: ["heading", "body"].includes(st.font) ? st.font : "",
+    padTop: pad(st.padTop),
+    padBottom: pad(st.padBottom),
+    radius: pad(st.radius),
+  };
+  if (out.radius === null) delete out.radius;
+  if (out.padTop === null) delete out.padTop;
+  if (out.radius !== undefined) out.radius = Math.min(80, out.radius);
+  if (out.padBottom === null) delete out.padBottom;
+  return Object.keys(out).some((k) => out[k] !== "" && out[k] !== 0 || ((k.startsWith("pad") || k === "radius") && out[k] !== undefined)) ? out : null;
+}
+/* Where a link goes. Pages of this site, web addresses and email only: never
+   javascript:, and never tel:/sms: (the phone number is locked). */
+function cleanHref(v) {
+  const s = str(v, 300);
+  if (!s) return "";
+  if (/^(https?:\/\/|mailto:)[^\s"'<>\\]+$/i.test(s)) return s;
+  if (/^[a-z0-9\/._#?=&%-]+$/i.test(s) && !s.startsWith("//") && !/^[a-z][a-z0-9+.-]*:/i.test(s)) return s;
+  return "";
+}
+export const ICONS = ["arrow-ne", "arrow-right", "arrow-left", "arrow-down", "check", "star", "phone", "mail", "pin", "clock", "plus", "home", "diamond", "camera", "chat"];
 function cleanLayout(input, knownMedia) {
   const pagesIn = (input && input.pages) || {};
   if (typeof pagesIn !== "object" || Array.isArray(pagesIn)) throw new Error("layout must have pages");
@@ -265,10 +303,22 @@ function cleanLayout(input, knownMedia) {
     const src = pagesIn[page] || {};
     const moves = {};
     Object.keys(src.moves || {}).slice(0, 1000).forEach((key) => {
-      if (!/^[a-z0-9-]{1,40}\/(i|s)?\d{1,4}$/.test(key)) return;
+      if (!/^[a-z0-9-]{1,40}\/(i|s|e)?\d{1,4}$/.test(key)) return;
       const m = src.moves[key] || {};
       const e = { dx: num(m.dx, -4000, 4000, 0), dy: num(m.dy, -8000, 8000, 0), w: num(m.w, 0, 4000, 0), h: num(m.h, 0, 4000, 0), hidden: !!m.hidden };
-      if (e.dx || e.dy || e.w || e.h || e.hidden) moves[key] = e;
+      const st = cleanElStyle(m.style);
+      if (st) e.style = st;
+      const href = cleanHref(m.href);
+      if (href) e.href = href;
+      if (ICONS.includes(m.icon)) e.icon = m.icon;
+      const ph = str(m.ph, 120);
+      if (ph) e.ph = ph;
+      if (Array.isArray(m.options)) {
+        const opts = m.options.map((o) => str(o, 120)).filter(Boolean).slice(0, 40);
+        if (opts.length) e.options = opts;
+      }
+      if (m.req === true || m.req === false) e.req = m.req;
+      if (e.dx || e.dy || e.w || e.h || e.hidden || e.style || e.href || e.icon || e.ph || e.options || e.req !== undefined) moves[key] = e;
     });
     const seen = new Set();
     const added = (Array.isArray(src.added) ? src.added : []).slice(0, 300).filter((a) => a && isId(a.id) && !seen.has(a.id) && seen.add(a.id)).map((a) => {
@@ -296,9 +346,51 @@ function cleanLayout(input, knownMedia) {
         },
       };
     }).filter((a) => a.section && (a.type === "text" ? a.text : a.media));
-    if (Object.keys(moves).length || added.length) pages[page] = { moves, added };
+    const qids = new Set();
+    const questions = (Array.isArray(src.questions) ? src.questions : []).slice(0, 20).filter((q) => q && isId(q.id) && !qids.has(q.id) && qids.add(q.id)).map((q) => ({
+      id: q.id,
+      label: str(q.label, 160) || "Question",
+      type: ["text", "long", "choice", "yesno"].includes(q.type) ? q.type : "text",
+      options: (Array.isArray(q.options) ? q.options : []).map((o) => str(o, 120)).filter(Boolean).slice(0, 30),
+      required: !!q.required,
+    }));
+    const meta = { title: str(src.meta && src.meta.title, 120), description: str(src.meta && src.meta.description, 300) };
+    const out = { moves, added };
+    if (meta.title || meta.description) out.meta = meta;
+    if (questions.length) out.questions = questions;
+    if (Object.keys(moves).length || added.length || out.meta || out.questions) pages[page] = out;
   });
   return { pages, updated: new Date().toISOString() };
+}
+/* Pages the owner adds in the dashboard. Each is a list of ready-made
+   sections; their words and photos live with all the other page text and
+   photos under the keys "p-<slug>/<n>" and "p-<slug>/i<n>". */
+const SECTION_KINDS = ["head", "text", "split", "split-rev", "photo", "cards", "cta", "blank"];
+const RESERVED_SLUGS = new Set(["admin", "api", "index", "page", "assets", "images", "projects", "craftsmanship", "netlify"]);
+function cleanPages(input) {
+  const list = Array.isArray(input && input.pages) ? input.pages : [];
+  const seen = new Set();
+  const pages = list.slice(0, 40).filter((p) => p && typeof p.slug === "string" && /^[a-z0-9](?:[a-z0-9-]{0,28}[a-z0-9])?$/.test(p.slug) && !RESERVED_SLUGS.has(p.slug) && !seen.has(p.slug) && seen.add(p.slug)).map((p) => {
+    const ids = new Set();
+    const sections = (Array.isArray(p.sections) ? p.sections : []).slice(0, 40).map((x) => ({
+      id: Math.round(Number(x && x.id)),
+      kind: SECTION_KINDS.includes(x && x.kind) ? x.kind : "text",
+      alt: !!(x && x.alt),
+    })).filter((x) => x.id >= 1 && x.id <= 99 && !ids.has(x.id) && ids.add(x.id));
+    return {
+      slug: p.slug,
+      title: str(p.title, 80) || p.slug,
+      description: str(p.description, 300),
+      menu: !!p.menu,
+      footer: !!p.footer,
+      draft: !!p.draft,
+      sections,
+    };
+  });
+  return { pages, updated: new Date().toISOString() };
+}
+function publicPages(doc, withDrafts) {
+  return ((doc && doc.pages) || []).filter((p) => withDrafts || !p.draft);
 }
 function publicLayout(doc) {
   const pages = (doc && doc.pages) || {};
@@ -307,6 +399,8 @@ function publicLayout(doc) {
     out[pg] = {
       moves: pages[pg].moves,
       added: pages[pg].added.map((a) => Object.assign({}, a, { src: a.media ? mediaSrc(a.media) : "" })),
+      meta: pages[pg].meta || null,
+      questions: pages[pg].questions || [],
     };
   });
   return out;
@@ -399,7 +493,7 @@ export async function handle(req, ctx) {
   try {
     /* ----- public ----- */
     if (method === "GET" && path === "/public") {
-      let layoutDoc = null;
+      let layoutDoc = null, pagesDoc = null;
       const [projects, text, craft, images, theme] = await Promise.all([
         content.get("projects.json", { type: "json" }),
         content.get("text.json", { type: "json" }),
@@ -407,10 +501,12 @@ export async function handle(req, ctx) {
         content.get("images.json", { type: "json" }),
         content.get("theme.json", { type: "json" }),
         content.get("layout.json", { type: "json" }),
-      ]).then((r) => { layoutDoc = r[5]; return r; });
+        content.get("pages.json", { type: "json" }),
+      ]).then((r) => { layoutDoc = r[5]; pagesDoc = r[6]; return r; });
       return json(
         {
           layout: publicLayout(layoutDoc),
+          pages: publicPages(pagesDoc, false),
           projects: projects ? publicProjects(projects, false) : null,
           text: (text && text.text) || {},
           craft: publicCraft(craft),
@@ -456,8 +552,11 @@ export async function handle(req, ctx) {
       if (recent.length >= MAX_FAILS) return fail(429, "Too many wrong attempts. Wait 15 minutes and try again.");
       let body = {};
       try { body = await req.json(); } catch (e) { /* empty */ }
-      const okUser = timingSafeEqualStr(str(body.username, 200).toLowerCase(), String(env.ADMIN_USERNAME).trim().toLowerCase());
-      const okPass = timingSafeEqualStr(typeof body.password === "string" ? body.password : "", env.ADMIN_PASSWORD);
+      /* Spaces or line breaks around a value (easy to paste into Netlify by
+         accident) are ignored on both sides; the username ignores capitals. */
+      const norm = (v) => String(v == null ? "" : v).normalize("NFC").trim();
+      const okUser = timingSafeEqualStr(norm(body.username).toLowerCase(), norm(env.ADMIN_USERNAME).toLowerCase());
+      const okPass = timingSafeEqualStr(norm(body.password), norm(env.ADMIN_PASSWORD));
       if (!(okUser && okPass)) {
         recent.push(Date.now());
         await auth.setJSON(key, { times: recent });
@@ -480,7 +579,7 @@ export async function handle(req, ctx) {
     if (method !== "GET" && req.headers.get("x-ss-admin") !== "1") return fail(403, "Missing admin header.");
 
     if (method === "GET" && path === "/admin/data") {
-      let layoutDoc = null;
+      let layoutDoc = null, pagesDoc = null;
       const [projects, text, craft, library, images, theme] = await Promise.all([
         content.get("projects.json", { type: "json" }),
         content.get("text.json", { type: "json" }),
@@ -489,9 +588,10 @@ export async function handle(req, ctx) {
         content.get("images.json", { type: "json" }),
         content.get("theme.json", { type: "json" }),
         content.get("layout.json", { type: "json" }),
-      ]).then((r) => { layoutDoc = r[6]; return r; });
+        content.get("pages.json", { type: "json" }),
+      ]).then((r) => { layoutDoc = r[6]; pagesDoc = r[7]; return r; });
       return json({
-        projects, text, craft, library, images, theme, layout: layoutDoc,
+        projects, text, craft, library, images, theme, layout: layoutDoc, pages: pagesDoc,
         publicLayout: publicLayout(layoutDoc),
         preview: projects ? publicProjects(projects, true) : null,
         home: homePair(projects),
@@ -525,6 +625,12 @@ export async function handle(req, ctx) {
     if (method === "PUT" && path === "/admin/layout") {
       const doc = cleanLayout(await req.json(), await mediaIds(media));
       await content.setJSON("layout.json", doc);
+      await purge([PUBLIC_TAG]);
+      return json(doc);
+    }
+    if (method === "PUT" && path === "/admin/pages") {
+      const doc = cleanPages(await req.json());
+      await content.setJSON("pages.json", doc);
       await purge([PUBLIC_TAG]);
       return json(doc);
     }

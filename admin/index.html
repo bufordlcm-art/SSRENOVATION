@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/admin/admin.css?v=2">
+<link rel="stylesheet" href="/admin/admin.css?v=4">
 </head>
 <body>
 <header class="bar">
@@ -16,6 +16,7 @@
     <strong class="brand">Shower &amp; Space · Site admin</strong>
     <nav class="tabs" id="tabs" hidden aria-label="Admin sections">
       <button type="button" data-tab="edit" aria-pressed="true">Edit pages</button>
+      <button type="button" data-tab="pages" aria-pressed="false">Pages</button>
       <button type="button" data-tab="library" aria-pressed="false">Photo library</button>
       <button type="button" data-tab="projects" aria-pressed="false">Projects</button>
       <button type="button" data-tab="craft" aria-pressed="false">Behind the Tile</button>
@@ -79,6 +80,7 @@
             <button type="button" data-view="phone" aria-pressed="false">Phone</button>
           </span>
           <button class="btn secondary small" type="button" id="e-addtext">+ Text box</button>
+          <button class="btn secondary small" type="button" id="e-addq" hidden>+ Form question</button>
           <button class="btn secondary small" type="button" id="e-undo" title="Ctrl+Z">Undo</button>
           <label class="inline small-text"><input type="checkbox" id="e-showhidden"> Show hidden items</label>
           <span class="grow"></span>
@@ -90,10 +92,30 @@
       </div>
       <aside class="card side props" id="e-props">
         <h2>Selected</h2>
-        <p class="muted" id="ep-none">Nothing selected. Click something on the page.</p>
+        <p class="muted" id="ep-none">Nothing selected. Click anything on the page: words, photos, buttons, icons, boxes or empty space.</p>
         <div id="ep-body" hidden></div>
       </aside>
     </div>
+  </section>
+
+  <!-- Pages added by the owner -->
+  <section id="tab-pages" class="tab" hidden>
+    <div class="card">
+      <h2>Add a page</h2>
+      <p class="muted">A new page starts with ready-made blocks in the website's style. After adding it, click <strong>Design this page</strong> to type, swap photos, move things and change colors, the same way as on every other page.</p>
+      <div class="row-inline pg-add">
+        <label>Page name <input id="pg-title" maxlength="80" placeholder="For example: Basement remodels"></label>
+        <label>Starts with
+          <select id="pg-preset">
+            <option value="basic">Heading, words + photo, estimate button</option>
+            <option value="text">Heading and words</option>
+            <option value="blank">Heading only</option>
+          </select>
+        </label>
+        <button class="btn" type="button" id="pg-add">Add page</button>
+      </div>
+    </div>
+    <div id="pg-list"></div>
   </section>
 
   <!-- Photo library -->
@@ -145,6 +167,7 @@
         <label>Heading font <select id="d-heading"></select></label>
         <label>Text font <select id="d-body"></select></label>
         <label>Corner roundness <span class="hint" id="d-radius-v"></span><input type="range" id="d-radius" min="0" max="24" step="1"></label>
+        <label>Business phone number <span class="hint">(every page, call and text button)</span><input id="d-phone" maxlength="25" placeholder="(541) 220-8617"></label>
         <div class="actions">
           <button class="btn" type="button" id="d-save">Save design</button>
           <button class="btn secondary" type="button" id="d-reset">Back to original</button>
@@ -336,8 +359,8 @@
 </main>
 
 <script src="/assets/js/craft-data.js"></script>
-<script src="/admin/site-config.js?v=1"></script>
-<script src="/admin/admin.js?v=2"></script>
-<script src="/admin/studio.js?v=1"></script>
+<script src="/admin/site-config.js?v=2"></script>
+<script src="/admin/admin.js?v=4"></script>
+<script src="/admin/studio.js?v=4"></script>
 </body>
 </html>

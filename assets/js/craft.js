@@ -16,6 +16,7 @@
   "use strict";
 
   var data = window.SS_DATA || {};
+  var esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var layers = data.layers || [];
   var projects = window.SS_CRAFT || data.hotspots || [];
   var stages = data.stages || [];
@@ -100,7 +101,7 @@
         '<span class="n">' +
         String(index + 1).padStart(2, "0") +
         '</span><span class="t">' +
-        layer.label +
+        esc(layer.label) +
         "</span>";
       button.addEventListener("click", function () {
         setLayer(index);
@@ -291,7 +292,7 @@
 
       var thumb = '<span class="stage-thumb">';
       if (stage.image) {
-        thumb += '<img src="' + stage.image + '" alt="" loading="lazy">';
+        thumb += '<img src="' + esc(stage.image) + '" alt="" loading="lazy">';
       } else {
         thumb += "No photo";
       }
@@ -302,7 +303,7 @@
         '<span><span class="stage-index">Stage ' +
         (index + 1) +
         '</span><span class="stage-label">' +
-        stage.label +
+        esc(stage.label) +
         "</span></span>";
 
       button.addEventListener("click", function () {

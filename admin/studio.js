@@ -288,20 +288,36 @@
      ===================================================================== */
   var E = { page: "index", win: null, dirty: false, undo: [], defaults: {} };
   var frame = $("e-frame");
-  SITE.pages.forEach(function (p) { $("e-page").appendChild(h("option", { value: p[0], text: p[1] })); });
-  [$("d-page")].forEach(function (sel) { SITE.pages.forEach(function (p) { sel.appendChild(h("option", { value: p[0], text: p[1] })); }); });
+  /* Built-in pages plus the pages added in the Pages tab ("p-<name>"). */
+  function allPages() {
+    return SITE.pages.concat((S.pages || []).map(function (p) { return ["p-" + p.slug, p.title + " (added page)"]; }));
+  }
+  function pageFile(page) {
+    if (/^p-/.test(page)) return "/p/" + page.slice(2);
+    return page === "index" ? "/" : "/" + page + ".html";
+  }
+  function fillPageSelects() {
+    [$("e-page"), $("d-page")].forEach(function (sel) {
+      var cur = sel.value;
+      sel.innerHTML = "";
+      allPages().forEach(function (p) { sel.appendChild(h("option", { value: p[0], text: p[1] })); });
+      if (cur && allPages().some(function (p) { return p[0] === cur; })) sel.value = cur;
+    });
+  }
+  fillPageSelects();
 
   function pageLayout(page) {
     S.layout = S.layout || { pages: {} };
     S.layout.pages[page] = S.layout.pages[page] || { moves: {}, added: [] };
     return S.layout.pages[page];
   }
+  function movesFor(key) { return /^site-/.test(key) ? pageLayout("site").moves : pageLayout(E.page).moves; }
   function setEditDirty(on) { E.dirty = on; $("edit-dirty").hidden = !on; }
   function loadFrame(page) {
     E.page = page;
     E.win = null;
     renderProps(null);
-    var file = page === "index" ? "/" : "/" + page + ".html";
+    var file = pageFile(page);
     var extra = page === "project" ? "id=" + encodeURIComponent(((S.projects || [])[0] || {}).id || "") + "&" : "";
     frame.src = file + "?" + extra + "edit=1";
     fetch(file, { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
@@ -321,19 +337,23 @@
     });
   });
 
-  function snapshotState() { return JSON.stringify({ text: S.text, images: S.images, layout: pageLayout(E.page) }); }
+  function snapshotState() { return JSON.stringify({ text: S.text, images: S.images, layout: pageLayout(E.page), site: pageLayout("site") }); }
   var bridge = (window.SS_ADMIN = {
     dragging: null,
     editorAttach: function (page, win) {
       E.win = win;
-      return { text: S.text, images: S.images, layout: pageLayout(page), defaults: E.defaults };
+      var cd = (win.SS_LIVE && win.SS_LIVE.customDefaults) || {};
+      Object.keys(cd).forEach(function (k) { E.defaults[k] = cd[k]; });
+      return { text: S.text, images: S.images, layout: pageLayout(page), site: pageLayout("site"), defaults: E.defaults };
     },
     editorReady: function () {
+      $("e-addq").hidden = !(E.win && E.win.SS_EDITOR.hasForm());
+      renderProps(null);
       $("e-showhidden").checked = false;
     },
     publicLayoutFor: function (page) {
       var pl = pageLayout(page);
-      return { moves: pl.moves, added: pl.added.map(function (a) { return Object.assign({}, a, { src: a.media ? C.mediaSrc(a.media) : "" }); }) };
+      return { meta: pl.meta || null, questions: pl.questions || [], moves: Object.assign({}, pageLayout("site").moves, pl.moves), added: pl.added.map(function (a) { return Object.assign({}, a, { src: a.media ? C.mediaSrc(a.media) : "" }); }) };
     },
     editorSelect: function (sel) { renderProps(sel); },
     editorChanged: function () { setEditDirty(true); var s = E.win && E.win.SS_EDITOR.selected(); if (s) renderProps(s, true); },
@@ -347,18 +367,23 @@
       Object.keys(S.images).forEach(function (k) { delete S.images[k]; });
       Object.assign(S.images, st.images);
       S.layout.pages[E.page] = st.layout;
+      S.layout.pages.site = st.site;
       setEditDirty(true);
       reloadKeepScroll();
     },
     removeSelected: function () {
-      var sel = E.win && E.win.SS_EDITOR.selected(); if (!sel) return;
+      var sel = E.win && E.win.SS_EDITOR.selected(); if (!sel || sel.kind === "managed") return;
       bridge.snapshot();
       var pl = pageLayout(E.page);
       if (sel.kind === "added") {
         pl.added = pl.added.filter(function (a) { return a.id !== sel.key; });
+      } else if (sel.kind === "question") {
+        if (!confirm("Remove this question from the form?")) { E.undo.pop(); return; }
+        pl.questions = (pl.questions || []).filter(function (q) { return q.id !== sel.key; });
       } else {
         if (!confirm("Hide this on the page? You can bring it back with “Show hidden items”.")) { E.undo.pop(); return; }
-        pl.moves[sel.key] = Object.assign({ dx: 0, dy: 0, w: 0, h: 0 }, pl.moves[sel.key], { hidden: true });
+        var ms = movesFor(sel.key);
+        ms[sel.key] = Object.assign({ dx: 0, dy: 0, w: 0, h: 0 }, ms[sel.key], { hidden: true });
       }
       E.win.SS_EDITOR.clearSelection();
       E.win.SS_EDITOR.relayout();
@@ -383,6 +408,19 @@
     frame.contentWindow.location.reload();
   }
   $("e-undo").addEventListener("click", function () { bridge.undo(); });
+  $("e-addq").addEventListener("click", function () {
+    if (!E.win) return;
+    bridge.snapshot();
+    var pl = pageLayout(E.page);
+    pl.questions = pl.questions || [];
+    if (pl.questions.length >= 20) { toast("That's the most questions the form can have.", true); return; }
+    var q = { id: C.newId("q"), label: "New question", type: "text", options: [], required: false };
+    pl.questions.push(q);
+    E.win.SS_EDITOR.relayout();
+    E.win.SS_EDITOR.select("question", q.id);
+    setEditDirty(true);
+    toast("Question added to the form. Type the question on the right.");
+  });
   $("e-showhidden").addEventListener("change", function () { if (E.win) E.win.SS_EDITOR.showHidden($("e-showhidden").checked); });
   $("e-addtext").addEventListener("click", function () {
     if (!E.win) return;
@@ -464,23 +502,225 @@
     pick.addEventListener("input", function () { onchange(pick.value); });
     return h("div", { class: "colorpick" }, [s, pick]);
   }
+  /* Look of an existing element: kept in the layout as moves[key].style. */
+  function lookControls(body, sel, ms, relayout, kind) {
+    var m = function () { return ms[sel.key] || (ms[sel.key] = { dx: 0, dy: 0, w: 0, h: 0, hidden: false }); };
+    var st = (ms[sel.key] && ms[sel.key].style) || {};
+    var set = function (k, v) { var x = m(); x.style = x.style || {}; if (v === "" || v == null) delete x.style[k]; else x.style[k] = v; relayout(); };
+    var opt = function (pairs, value, onchange) {
+      var s2 = h("select", {});
+      pairs.forEach(function (p) { s2.appendChild(h("option", { value: p[0], text: p[1] })); });
+      s2.value = value || "";
+      s2.addEventListener("change", function () { bridge.snapshot(); onchange(s2.value); });
+      return s2;
+    };
+    var box = h("div", { class: "look" }, [h("h3", { text: kind === "section" ? "Section look" : "Look" })]);
+    if (kind === "section") {
+      box.appendChild(field("Background", colorSelect(st.bg || "", function (c) { set("bg", c); })));
+      box.appendChild(field("Text color", colorSelect(st.color || "", function (c) { set("color", c); })));
+      var lab = function (n) { return n < 0 ? "Default" : n + " px"; };
+      [["padTop", "Space above"], ["padBottom", "Space below"]].forEach(function (p) {
+        var out = h("span", { class: "hint", text: " " + lab(st[p[0]] == null ? -1 : st[p[0]]) });
+        var r = range(-1, 200, 1, st[p[0]] == null ? -1 : st[p[0]], function (n) { out.textContent = " " + lab(n); set(p[0], n < 0 ? null : n); });
+        box.appendChild(h("label", {}, [p[1], out, r]));
+      });
+    } else {
+      box.appendChild(field("Font", opt([["", "Default"], ["heading", "Heading font"], ["body", "Text font"]], st.font, function (v) { set("font", v); })));
+      var szOut = h("span", { class: "hint", text: " " + (st.size ? st.size + " px" : "Default") });
+      box.appendChild(h("label", {}, ["Size", szOut, range(9, 96, 1, st.size || 9, function (n) { szOut.textContent = " " + (n < 10 ? "Default" : n + " px"); set("size", n < 10 ? null : n); })]));
+      box.appendChild(h("div", { class: "row-inline" }, [
+        field("Bold", opt([["", "Default"], ["bold", "Bold"], ["normal", "Not bold"]], st.weight, function (v) { set("weight", v); })),
+        field("Italic", opt([["", "Default"], ["italic", "Italic"], ["normal", "Not italic"]], st.italic, function (v) { set("italic", v); })),
+      ]));
+      box.appendChild(field("Alignment", opt([["", "Default"], ["left", "Left"], ["center", "Center"], ["right", "Right"]], st.align, function (v) { set("align", v); })));
+      box.appendChild(field("Text color", colorSelect(st.color || "", function (c) { set("color", c); })));
+      box.appendChild(field(kind === "element" ? "Background" : "Highlight", colorSelect(st.bg || "", function (c) { set("bg", c); })));
+      if (kind === "element") {
+        var rOut = h("span", { class: "hint", text: " " + (st.radius == null ? "Default" : st.radius + " px") });
+        box.appendChild(h("label", {}, ["Rounded corners", rOut, range(-1, 60, 1, st.radius == null ? -1 : st.radius, function (n) { rOut.textContent = " " + (n < 0 ? "Default" : n + " px"); set("radius", n < 0 ? null : n); })]));
+      }
+    }
+    if (ms[sel.key] && ms[sel.key].style && Object.keys(ms[sel.key].style).length) {
+      box.appendChild(h("button", { type: "button", class: "btn secondary small", text: "Reset look", onclick: function () { bridge.snapshot(); delete ms[sel.key].style; relayout(); renderProps(sel); } }));
+    }
+    body.appendChild(box);
+  }
+  /* Where a button or link goes (phone links are locked and never selectable). */
+  function linkControl(body, sel, ms, relayout) {
+    var info = E.win.SS_EDITOR.linkOf(sel.key);
+    if (!info) return;
+    var cur = (ms[sel.key] && ms[sel.key].href) || info.orig;
+    var choices = SITE.links.filter(function (l) { return l[0]; }).concat((S.pages || []).map(function (p) { return ["p/" + p.slug, p.title + " (added page)"]; }));
+    if (!choices.some(function (c) { return c[0] === info.orig; })) choices.unshift([info.orig, "Original: " + info.orig]);
+    var s2 = h("select", {});
+    choices.forEach(function (c) { s2.appendChild(h("option", { value: c[0], text: c[1] })); });
+    s2.appendChild(h("option", { value: "__other", text: "Other web address…" }));
+    var other = h("input", { type: "url", placeholder: "https://…", maxlength: "300" });
+    var known = choices.some(function (c) { return c[0] === cur; });
+    s2.value = known ? cur : "__other";
+    other.value = known ? "" : cur;
+    other.hidden = known;
+    var apply = function (v) {
+      var x = ms[sel.key] || (ms[sel.key] = { dx: 0, dy: 0, w: 0, h: 0, hidden: false });
+      if (!v || v === info.orig) delete x.href; else x.href = v;
+      relayout();
+    };
+    s2.addEventListener("change", function () { other.hidden = s2.value !== "__other"; if (s2.value !== "__other") { bridge.snapshot(); apply(s2.value); } });
+    other.addEventListener("change", function () {
+      var v = other.value.trim();
+      if (v && !/^(https?:\/\/|mailto:)/i.test(v)) { toast("Use a full address that starts with https://", true); return; }
+      bridge.snapshot(); apply(v);
+    });
+    body.appendChild(h("div", { class: "look" }, [h("h3", { text: "Link" }), field("Goes to", s2), other]));
+  }
+  /* Icons: pick from a small set (stored as moves[key].icon). */
+  var ICON_NAMES = [["", "Original"], ["arrow-ne", "↗ Arrow up-right"], ["arrow-right", "→ Arrow right"], ["arrow-left", "← Arrow left"], ["arrow-down", "↓ Arrow down"], ["check", "✓ Check"], ["star", "★ Star"], ["phone", "Phone"], ["mail", "Email"], ["pin", "Map pin"], ["clock", "Clock"], ["plus", "+ Plus"], ["home", "House"], ["diamond", "Diamond (logo)"], ["camera", "Camera"], ["chat", "Speech bubble"]];
+  function iconControl(body, sel, ms, relayout) {
+    var cur = (ms[sel.key] && ms[sel.key].icon) || "";
+    var s2 = h("select", {});
+    ICON_NAMES.forEach(function (n) { s2.appendChild(h("option", { value: n[0], text: n[1] })); });
+    s2.value = cur;
+    s2.addEventListener("change", function () {
+      bridge.snapshot();
+      var x = ms[sel.key] || (ms[sel.key] = { dx: 0, dy: 0, w: 0, h: 0, hidden: false });
+      if (s2.value) x.icon = s2.value; else delete x.icon;
+      relayout();
+    });
+    body.appendChild(h("div", { class: "look" }, [h("h3", { text: "Icon" }), field("Show", s2)]));
+  }
+  /* A field of the estimate form: hint text, choices, required. */
+  function formFieldControls(body, sel, ms, relayout, info) {
+    var m = function () { return ms[sel.key] || (ms[sel.key] = { dx: 0, dy: 0, w: 0, h: 0, hidden: false }); };
+    var box = h("div", { class: "look" }, [h("h3", { text: "Form field" })]);
+    if (!info.select) {
+      var ph = h("input", { maxlength: "120" }); ph.value = (ms[sel.key] && ms[sel.key].ph) || info.placeholder;
+      ph.addEventListener("change", function () { bridge.snapshot(); var v = ph.value.trim(); if (!v || v === info.placeholder) delete m().ph; else m().ph = v; relayout(); });
+      box.appendChild(field("Hint inside the box", ph));
+    }
+    if (info.select) {
+      var ta = h("textarea", { rows: String(Math.min(10, info.options.length + 1)) });
+      ta.value = ((ms[sel.key] && ms[sel.key].options) || info.options).join("\n");
+      ta.addEventListener("change", function () {
+        bridge.snapshot();
+        var list = ta.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+        if (!list.length || list.join("\n") === info.options.join("\n")) delete m().options; else m().options = list;
+        relayout();
+      });
+      box.appendChild(field("Choices", ta, "(one per line; the first is what shows before choosing)"));
+    }
+    if (info.canRequire) {
+      var req = h("input", { type: "checkbox" });
+      var cur = ms[sel.key] && ms[sel.key].req !== undefined ? ms[sel.key].req : info.required;
+      req.checked = cur;
+      req.addEventListener("change", function () { bridge.snapshot(); m().req = req.checked; relayout(); });
+      box.appendChild(h("label", { class: "inline" }, [req, "Must be filled in"]));
+    }
+    box.appendChild(h("p", { class: "muted small-text", text: "Hiding a field also stops it being required. Change the field's name by double-clicking its label on the page." }));
+    body.appendChild(box);
+  }
+  /* Questions added to the estimate form (answers arrive in the email as "extra answers"). */
+  function questionControls(body, sel, pl, relayout) {
+    var list = pl.questions || [];
+    var i = list.findIndex(function (q) { return q.id === sel.key; });
+    var q = list[i];
+    if (!q) return;
+    var lab = h("input", { maxlength: "160" }); lab.value = q.label;
+    lab.addEventListener("change", function () { bridge.snapshot(); q.label = lab.value.trim() || "Question"; relayout(); });
+    var type = h("select", {}, [h("option", { value: "text", text: "Short answer" }), h("option", { value: "long", text: "Long answer" }), h("option", { value: "choice", text: "Pick one from a list" }), h("option", { value: "yesno", text: "Tick box (yes)" })]);
+    type.value = q.type;
+    type.addEventListener("change", function () { bridge.snapshot(); q.type = type.value; relayout(); renderProps(sel); });
+    body.appendChild(h("p", { class: "small-text", text: "A question you added to the estimate form. Answers show in the form email under “extra answers”." }));
+    body.appendChild(field("Question", lab));
+    body.appendChild(field("Answer type", type));
+    if (q.type === "choice") {
+      var ta = h("textarea", { rows: "5" }); ta.value = q.options.join("\n");
+      ta.addEventListener("change", function () { bridge.snapshot(); q.options = ta.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); relayout(); });
+      body.appendChild(field("Choices", ta, "(one per line)"));
+    }
+    var req = h("input", { type: "checkbox" }); req.checked = q.required;
+    req.addEventListener("change", function () { bridge.snapshot(); q.required = req.checked; relayout(); });
+    body.appendChild(h("label", { class: "inline" }, [req, "Must be answered"]));
+    var mv = function (d) { return function () { var j = i + d; if (j < 0 || j >= list.length) return; bridge.snapshot(); list.splice(j, 0, list.splice(i, 1)[0]); relayout(); renderProps(sel); }; };
+    body.appendChild(h("div", { class: "actions" }, [
+      h("button", { type: "button", class: "btn secondary small", text: "↑ Up", onclick: mv(-1) }),
+      h("button", { type: "button", class: "btn secondary small", text: "↓ Down", onclick: mv(1) }),
+      h("button", { type: "button", class: "btn danger small", text: "Remove question", onclick: function () { bridge.removeSelected(); } }),
+    ]));
+  }
+  /* Parts of the page drawn from other tabs or from the Behind the Tile lists. */
+  function managedControls(body, sel) {
+    var go = function (tab, text, after) { return h("button", { type: "button", class: "btn", text: text, onclick: function () { C.showTab(tab); if (after) after(); } }); };
+    if (/^projects/.test(sel.key)) {
+      var id = sel.key.split("|")[1];
+      body.appendChild(h("p", { class: "small-text", text: "Project photos, titles, descriptions and before & after pairs are managed in the Projects tab, so they stay the same everywhere they show." }));
+      body.appendChild(go("projects", id ? "Edit this project" : "Open Projects", function () { if (id) C.selectProjectById(id); }));
+      return;
+    }
+    if (sel.key === "craft") {
+      body.appendChild(h("p", { class: "small-text", text: "These close-up photos and their numbered markers are managed in the Behind the Tile tab." }));
+      body.appendChild(go("craft", "Open Behind the Tile"));
+      return;
+    }
+    var D = E.win.SS_DATA || {};
+    var isLayers = sel.key === "layers";
+    var list = (isLayers ? D.layers : D.stages) || [];
+    var fields = isLayers ? [["label", "Name", 1], ["summary", "Short line", 2], ["detail", "Details", 3]] : [["label", "Name", 1], ["note", "Caption", 2]];
+    var per = isLayers ? 3 : 2, pre = isLayers ? "btt-layers/" : "btt-stages/";
+    body.appendChild(h("p", { class: "small-text", text: (isLayers ? "The tile layers diagram." : "The project stages timeline.") + " Changes show on the page after you click Save page." }));
+    list.forEach(function (item, i) {
+      var box = h("div", { class: "look" }, [h("h3", { text: (isLayers ? "Layer " : "Stage ") + (i + 1) })]);
+      fields.forEach(function (f) {
+        var key = pre + (i * per + f[2]);
+        var inp = f[0] === "detail" ? h("textarea", { rows: "3" }) : h("input", { maxlength: "300" });
+        inp.value = Object.prototype.hasOwnProperty.call(S.text, key) ? S.text[key] : item[f[0]] || "";
+        inp.addEventListener("change", function () { bridge.snapshot(); var v = inp.value.trim(); if (v) S.text[key] = v; else delete S.text[key]; setEditDirty(true); });
+        box.appendChild(field(f[1], inp));
+      });
+      if (!isLayers) {
+        var ik = "btt-stages/i" + (i + 1);
+        box.appendChild(h("button", { type: "button", class: "btn secondary small", text: S.images[ik] ? "Change photo" : "Choose a photo", onclick: function () {
+          openPicker(false, function (ids) { bridge.snapshot(); S.images[ik] = { media: ids[0], alt: window.SS_LIB.alt(ids[0]) || item.label, fx: 50, fy: 50, zoom: 1 }; setEditDirty(true); toast("Photo set. Click Save page to see it."); renderProps(sel); });
+        } }));
+        if (S.images[ik]) box.appendChild(h("button", { type: "button", class: "link small-text", text: "Use the original", onclick: function () { bridge.snapshot(); delete S.images[ik]; setEditDirty(true); renderProps(sel); } }));
+      }
+      body.appendChild(box);
+    });
+  }
+  /* Nothing selected: the page's name in Google and browser tabs. */
+  function pageSettings(body) {
+    var pl = pageLayout(E.page);
+    var doc = E.win.document;
+    var md = doc.querySelector('meta[name="description"]');
+    pl.meta = pl.meta || { title: "", description: "" };
+    var t = h("input", { maxlength: "120" }); t.value = pl.meta.title || doc.title;
+    var d = h("textarea", { rows: "3", maxlength: "300" }); d.value = pl.meta.description || (md ? md.getAttribute("content") : "");
+    var origT = doc.title, origD = md ? md.getAttribute("content") : "";
+    t.addEventListener("change", function () { bridge.snapshot(); pl.meta.title = t.value.trim() === origT ? pl.meta.title : t.value.trim(); setEditDirty(true); });
+    d.addEventListener("change", function () { bridge.snapshot(); pl.meta.description = d.value.trim() === origD ? pl.meta.description : d.value.trim(); setEditDirty(true); });
+    body.appendChild(h("h3", { text: "This page in Google" }));
+    body.appendChild(field("Title", t, "(browser tab and Google)"));
+    body.appendChild(field("Description", d, "(the line under the title in Google)"));
+  }
   function renderProps(sel, keepFocus) {
     var body = $("ep-body");
     if (keepFocus && body.contains(document.activeElement)) return;
     body.innerHTML = "";
     $("ep-none").hidden = !!sel;
     body.hidden = !sel;
+    if (!sel && E.win && !/^p-/.test(E.page)) { body.hidden = false; pageSettings(body); return; }
     if (!sel || !E.win) return;
     var pl = pageLayout(E.page);
+    var ms = movesFor(sel.key);
     var ED = E.win.SS_EDITOR;
     var relayout = function () { ED.relayout(); setEditDirty(true); };
-    var resetBtn = h("button", { type: "button", class: "btn secondary small", text: "Reset position & size", onclick: function () {
+    var resetBtn = sel.kind === "section" || sel.kind === "question" ? null : h("button", { type: "button", class: "btn secondary small", text: "Reset position & size", onclick: function () {
       bridge.snapshot();
-      if (pl.moves[sel.key]) { pl.moves[sel.key].dx = pl.moves[sel.key].dy = pl.moves[sel.key].w = pl.moves[sel.key].h = 0; }
+      if (ms[sel.key]) { ms[sel.key].dx = ms[sel.key].dy = ms[sel.key].w = ms[sel.key].h = 0; }
       relayout();
     } });
-    var hideBtn = h("button", { type: "button", class: "btn danger small", text: "Hide on page", onclick: function () { bridge.removeSelected(); } });
-    var unhide = pl.moves[sel.key] && pl.moves[sel.key].hidden ? h("button", { type: "button", class: "btn small", text: "Show again", onclick: function () { bridge.snapshot(); pl.moves[sel.key].hidden = false; relayout(); renderProps(sel); } }) : null;
+    var hideBtn = h("button", { type: "button", class: "btn danger small", text: sel.kind === "section" ? "Hide this section" : "Hide on page", onclick: function () { bridge.removeSelected(); } });
+    var unhide = ms[sel.key] && ms[sel.key].hidden ? h("button", { type: "button", class: "btn small", text: "Show again", onclick: function () { bridge.snapshot(); ms[sel.key].hidden = false; relayout(); renderProps(sel); } }) : null;
+    if (/^site-/.test(sel.key)) body.appendChild(h("p", { class: "small-text shared-note", text: "This is part of the " + (/^site-hdr/.test(sel.key) ? "top menu bar" : "footer") + ", so changes show on every page." }));
 
     if (sel.kind === "text") {
       var def = E.defaults[sel.key] || "";
@@ -489,6 +729,8 @@
       if (changed) body.appendChild(h("button", { type: "button", class: "btn secondary small", text: "Undo text change", onclick: function () {
         bridge.snapshot(); delete S.text[sel.key]; ED.setTextLive(sel.key, def); setEditDirty(true); renderProps(sel);
       } }));
+      lookControls(body, sel, ms, relayout, "text");
+      linkControl(body, sel, ms, relayout);
       body.appendChild(h("div", { class: "actions" }, [resetBtn, unhide || hideBtn]));
     } else if (sel.kind === "image") {
       var v = S.images[sel.key] || (S.images[sel.key] = { media: "", alt: "", fx: 50, fy: 50, zoom: 1 });
@@ -502,6 +744,22 @@
       body.appendChild(field("Zoom", range(1, 3, 0.05, v.zoom, function (n) { v.zoom = n; upd(); })));
       if (v.media) body.appendChild(h("button", { type: "button", class: "btn secondary small", text: "Use the original photo", onclick: function () { bridge.snapshot(); delete S.images[sel.key]; setEditDirty(true); reloadKeepScroll(); } }));
       body.appendChild(h("div", { class: "actions" }, [resetBtn, unhide || hideBtn]));
+    } else if (sel.kind === "element") {
+      var info = ED.infoOf(sel.key);
+      body.appendChild(h("p", { class: "small-text", text: info.icon ? "An icon. Pick a different one, change its color or size, or hide it." : "A box on the page (a button, card, form field and so on). Click inside it to pick the words or photo in it." }));
+      if (info.icon) iconControl(body, sel, ms, relayout);
+      if (info.field) formFieldControls(body, sel, ms, relayout, info);
+      lookControls(body, sel, ms, relayout, "element");
+      linkControl(body, sel, ms, relayout);
+      body.appendChild(h("div", { class: "actions" }, [resetBtn, unhide || hideBtn]));
+    } else if (sel.kind === "question") {
+      questionControls(body, sel, pl, relayout);
+    } else if (sel.kind === "managed") {
+      managedControls(body, sel);
+    } else if (sel.kind === "section") {
+      body.appendChild(h("p", { class: "small-text", text: "A whole section of the page. Click inside it again to pick one thing in it." }));
+      lookControls(body, sel, ms, relayout, "section");
+      body.appendChild(h("div", { class: "actions" }, [unhide || hideBtn]));
     } else if (sel.kind === "added") {
       var a = pl.added.filter(function (x) { return x.id === sel.key; })[0];
       if (!a) return;
@@ -536,7 +794,8 @@
       body.appendChild(field("Rounded corners", range(0, 60, 1, a.style.radius, function (n) { a.style.radius = n; relayout(); })));
       body.appendChild(h("div", { class: "actions" }, [del]));
     }
-    var hidden = Object.keys(pl.moves).filter(function (k) { return pl.moves[k].hidden; });
+    var allMoves = Object.assign({}, pageLayout("site").moves, pl.moves);
+    var hidden = Object.keys(allMoves).filter(function (k) { return allMoves[k].hidden; });
     if (hidden.length) body.appendChild(h("p", { class: "muted small-text", text: hidden.length + " item(s) hidden on this page. Tick “Show hidden items” to find them." }));
   }
 
@@ -546,7 +805,7 @@
   var D = { theme: null, dirty: false };
   function currentTheme() {
     var t = D.theme || {};
-    return { colors: Object.assign({}, t.colors || {}), headingFont: t.headingFont || "", bodyFont: t.bodyFont || "", radius: t.radius == null ? null : t.radius };
+    return { colors: Object.assign({}, t.colors || {}), headingFont: t.headingFont || "", bodyFont: t.bodyFont || "", radius: t.radius == null ? null : t.radius, phone: t.phone || "" };
   }
   function previewTheme() {
     var w = $("d-frame").contentWindow;
@@ -573,28 +832,139 @@
     });
     $("d-radius").value = D.theme.radius == null ? SITE.originalRadius : D.theme.radius;
     $("d-radius-v").textContent = $("d-radius").value + " px";
+    $("d-phone").value = D.theme.phone || "";
+    $("d-phone").oninput = function () { D.theme.phone = $("d-phone").value.trim(); setDesignDirty(true); };
     $("d-radius").oninput = function () { D.theme.radius = Number($("d-radius").value); $("d-radius-v").textContent = $("d-radius").value + " px"; setDesignDirty(true); previewTheme(); };
   }
   function currentThemeFrom(t) {
     t = t || {};
-    return { colors: Object.assign({}, t.colors || {}), headingFont: t.headingFont || "", bodyFont: t.bodyFont || "", radius: t.radius == null ? null : t.radius };
+    return { colors: Object.assign({}, t.colors || {}), headingFont: t.headingFont || "", bodyFont: t.bodyFont || "", radius: t.radius == null ? null : t.radius, phone: t.phone || "" };
   }
   function loadDesignFrame() {
     var pg = $("d-page").value;
-    $("d-frame").src = (pg === "index" ? "/" : "/" + pg + ".html") + "?preview=1";
+    $("d-frame").src = pageFile(pg) + "?preview=1";
   }
   $("d-frame").addEventListener("load", function () { setTimeout(previewTheme, 300); setTimeout(previewTheme, 1500); });
   $("d-page").addEventListener("change", loadDesignFrame);
   $("d-save").addEventListener("click", function () {
+    var ph = (D.theme.phone || "").replace(/\D/g, "");
+    if (D.theme.phone && (ph.length < 10 || ph.length > 15 || !/^[0-9()+\-. ]+$/.test(D.theme.phone))) { toast("That phone number doesn't look right. Use something like (541) 220-8617.", true); return; }
     api("PUT", "/admin/theme", { theme: D.theme }).then(function (doc) {
+      if ((D.theme.phone || "") !== (doc.theme.phone || "")) toast("The phone number wasn't saved. Check it and try again.", true);
       S.theme = doc.theme; D.theme = currentThemeFrom(doc.theme); setDesignDirty(false);
       toast("Design saved. The whole site uses it now.");
     }).catch(function (err) { toast(err.message, true); });
   });
   $("d-reset").addEventListener("click", function () {
     if (!confirm("Go back to the original colors and fonts? (Click Save design to make it permanent.)")) return;
-    D.theme = { colors: {}, headingFont: "", bodyFont: "", radius: null };
+    D.theme = { colors: {}, headingFont: "", bodyFont: "", radius: null, phone: D.theme && D.theme.phone || "" };
     setDesignDirty(true); renderDesign(); previewTheme();
+  });
+
+  /* =====================================================================
+     PAGES the owner adds (stored in pages.json, drawn by page.html)
+     ===================================================================== */
+  var KINDS = [
+    ["head", "Page heading"], ["text", "Heading + words"], ["split", "Words + photo"], ["split-rev", "Photo + words"],
+    ["photo", "Big photo"], ["cards", "Three points side by side"], ["cta", "Estimate button + phone"], ["blank", "Empty space (place your own things)"],
+  ];
+  var PRESETS = { basic: ["head", "split", "cta"], text: ["head", "text"], blank: ["head"] };
+  var RESERVED = ["admin", "api", "index", "page", "assets", "images", "projects", "craftsmanship", "netlify"];
+  function slugify(t) {
+    var base = String(t).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30).replace(/-+$/, "") || "page";
+    if (RESERVED.indexOf(base) >= 0) base += "-page";
+    var slug = base, i = 2;
+    while ((S.pages || []).some(function (p) { return p.slug === slug; })) slug = base.slice(0, 27) + "-" + i++;
+    return slug;
+  }
+  function savePages(msg) {
+    return api("PUT", "/admin/pages", { pages: S.pages }).then(function (doc) {
+      S.pages = doc.pages;
+      fillPageSelects();
+      renderPages();
+      if (msg) toast(msg);
+    }).catch(function (err) { toast(err.message, true); });
+  }
+  function renderPages() {
+    var box = $("pg-list");
+    if (!box) return;
+    box.innerHTML = "";
+    if (!(S.pages || []).length) { box.appendChild(h("p", { class: "muted card", text: "No added pages yet." })); return; }
+    S.pages.forEach(function (p, idx) {
+      var title = h("input", { maxlength: "80", "aria-label": "Page name" }); title.value = p.title;
+      title.addEventListener("change", function () { p.title = title.value.trim() || p.title; savePages("Page name saved."); });
+      var desc = h("input", { maxlength: "300", "aria-label": "Search engine description", placeholder: "One sentence for Google (optional)" }); desc.value = p.description || "";
+      desc.addEventListener("change", function () { p.description = desc.value.trim(); savePages("Saved."); });
+      var check = function (prop, label) {
+        var c = h("input", { type: "checkbox" }); c.checked = !!p[prop];
+        c.addEventListener("change", function () { p[prop] = c.checked; savePages("Saved."); });
+        return h("label", { class: "inline" }, [c, label]);
+      };
+      var secs = h("ol", { class: "pg-sections" });
+      p.sections.forEach(function (sec, i) {
+        var name = (KINDS.filter(function (k) { return k[0] === sec.kind; })[0] || [0, sec.kind])[1];
+        var btn = function (text, label, fn, disabled) { var b = h("button", { type: "button", class: "btn secondary small", text: text, "aria-label": label, onclick: fn }); b.disabled = !!disabled; return b; };
+        var alt = h("input", { type: "checkbox" }); alt.checked = !!sec.alt;
+        alt.addEventListener("change", function () { sec.alt = alt.checked; savePages(); });
+        secs.appendChild(h("li", {}, [
+          h("span", { class: "grow", text: name }),
+          sec.kind === "cta" ? null : h("label", { class: "inline small-text" }, [alt, "Tinted background"]),
+          btn("↑", "Move up", function () { p.sections.splice(i - 1, 0, p.sections.splice(i, 1)[0]); savePages(); }, i === 0),
+          btn("↓", "Move down", function () { p.sections.splice(i + 1, 0, p.sections.splice(i, 1)[0]); savePages(); }, i === p.sections.length - 1),
+          btn("✕", "Remove block", function () { if (confirm("Remove the “" + name + "” block from this page?")) { p.sections.splice(i, 1); savePages("Block removed."); } }),
+        ]));
+      });
+      var kind = h("select", { "aria-label": "Block to add" });
+      KINDS.forEach(function (k) { kind.appendChild(h("option", { value: k[0], text: k[1] })); });
+      kind.value = "text";
+      var addSec = h("button", { type: "button", class: "btn secondary small", text: "+ Add block", onclick: function () {
+        if (p.sections.length >= 40) { toast("That's the most blocks one page can have.", true); return; }
+        var id = 1; while (p.sections.some(function (x) { return x.id === id; })) id++;
+        if (id > 99) { toast("This page has used up its blocks. Make a new page instead.", true); return; }
+        p.sections.push({ id: id, kind: kind.value, alt: false });
+        savePages("Block added at the bottom of the page.");
+      } });
+      var url = "/p/" + p.slug;
+      box.appendChild(h("div", { class: "card pg-card" }, [
+        h("div", { class: "list-head" }, [h("h2", { text: p.title }), h("a", { href: url, target: "_blank", rel: "noopener", text: location.host + url })]),
+        h("div", { class: "row-inline" }, [field("Page name", title), field("Description", desc, "(for Google)")]),
+        h("div", { class: "row-inline" }, [check("menu", "Show in the top menu"), check("footer", "Show in the footer"), check("draft", "Hidden (only you can see it)")]),
+        h("h3", { text: "Blocks, top to bottom" }),
+        secs,
+        h("div", { class: "row-inline" }, [kind, addSec]),
+        h("div", { class: "actions" }, [
+          h("button", { type: "button", class: "btn", text: "Design this page", onclick: function () { fillPageSelects(); $("e-page").value = "p-" + p.slug; C.showTab("edit"); loadFrame("p-" + p.slug); } }),
+          h("button", { type: "button", class: "btn danger small", text: "Delete page", onclick: function () { deletePage(idx); } }),
+        ]),
+      ]));
+    });
+  }
+  function deletePage(idx) {
+    var p = S.pages[idx];
+    if (!confirm("Delete the page “" + p.title + "” and everything typed on it? This can't be undone (unless you restore a backup).")) return;
+    var pre = "p-" + p.slug + "/";
+    S.pages.splice(idx, 1);
+    Object.keys(S.text).forEach(function (k) { if (k.indexOf(pre) === 0) delete S.text[k]; });
+    Object.keys(S.images).forEach(function (k) { if (k.indexOf(pre) === 0) delete S.images[k]; });
+    if (S.layout && S.layout.pages) delete S.layout.pages["p-" + p.slug];
+    Promise.all([
+      api("PUT", "/admin/text", { text: S.text }),
+      api("PUT", "/admin/images", { images: S.images }),
+      api("PUT", "/admin/layout", { pages: S.layout.pages }),
+    ]).then(function (r) { S.text = r[0].text; S.images = r[1].images; S.layout = r[2]; return savePages("Page deleted."); })
+      .catch(function (err) { toast(err.message, true); });
+    if (E.page === "p-" + p.slug) { $("e-page").value = "index"; frame.removeAttribute("src"); }
+  }
+  $("pg-add").addEventListener("click", function () {
+    var t = $("pg-title").value.trim();
+    if (!t) { toast("Give the page a name first.", true); $("pg-title").focus(); return; }
+    S.pages = S.pages || [];
+    if (S.pages.length >= 40) { toast("That's the most pages the dashboard can hold.", true); return; }
+    var p = { slug: slugify(t), title: t, description: "", menu: false, footer: false, draft: false,
+      sections: PRESETS[$("pg-preset").value].map(function (k, i) { return { id: i + 1, kind: k, alt: false }; }) };
+    S.pages.push(p);
+    $("pg-title").value = "";
+    savePages("Page added. Click “Design this page” to make it yours.");
   });
 
   /* ----- hooks from admin.js ----- */
@@ -602,11 +972,14 @@
   window.SS_STUDIO = {
     loaded: function () {
       renderAllLib();
+      fillPageSelects();
+      renderPages();
       D.theme = null;
     },
     tabShown: function (name) {
       if (name === "edit" && !frame.getAttribute("src")) loadFrame($("e-page").value);
       if (name === "library") renderAllLib();
+      if (name === "pages") renderPages();
       if (name === "design") { renderDesign(); if (!$("d-frame").getAttribute("src")) loadDesignFrame(); }
     },
   };
